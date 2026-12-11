@@ -4,6 +4,8 @@ import { MOLHOS, molho, COMIDAS, NIVEIS, CALOR_MAX, CARA_LEITE, CARAS_INICIO, CA
 
 /* Chave da Web3Forms para a caixa de mensagens (não é secreta). Vazia = caixa fechada. */
 const CHAVE_MENSAGENS = '';
+/* Endereço do site (o do QR), para partilhar */
+const SITE = 'https://diogo-asal.github.io/chora-bebe/';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -464,12 +466,15 @@ function jogo() {
   });
   bPart.addEventListener('click', async () => {
     const texto = `Aguentei ${de(S.gotas)} de Chora Bebé ${S.m.nome.toLowerCase()}. E tu, aguentas quantas?`;
-    const url = location.origin + location.pathname + '#aguentas';
+    const url = SITE + '#aguentas';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Chora Bebé', text: texto, url }); return; }
+      catch (e) { if (e.name === 'AbortError') return; /* sem partilha aqui: copia */ }
+    }
     try {
-      if (navigator.share) { await navigator.share({ title: 'Chora Bebé', text: texto, url }); return; }
       await navigator.clipboard.writeText(`${texto} ${url}`);
       porFrase('Copiado! Agora manda a alguém.');
-    } catch (e) { /* cancelado */ }
+    } catch (e) { porFrase('Manda a alguém: diogo-asal.github.io/chora-bebe'); }
   });
   // arrefece devagar quando paras de dar gotas
   let vivo = false;

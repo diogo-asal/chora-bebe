@@ -134,9 +134,10 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .topo-menu {
   display: flex; align-items: center; gap: 10px;
   min-height: 44px; padding: 0 14px 0 16px; border-radius: 999px;
-  border: 2.5px solid currentColor; background: transparent; cursor: pointer;
+  border: 2.5px solid currentColor; background: var(--creme); color: inherit; cursor: pointer;
   font-weight: 750; font-size: 15px;
 }
+.topo.solido .topo-menu, .menu-aberto .topo-menu { background: var(--tinta); }
 .hamb { display: grid; gap: 5px; width: 18px; }
 .hamb i { display: block; height: 2.5px; background: currentColor; border-radius: 2px; transition: transform .3s var(--mola); }
 .topo-menu[aria-expanded="true"] .hamb i:first-child { transform: translateY(3.75px) rotate(45deg); }
@@ -560,7 +561,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .secao { padding: 110px 40px 130px; }
   .secao-in { max-width: 980px; }
   .secao-lead { font-size: 21px; }
-  .hero-acoes { grid-template-columns: 1fr 1fr; max-width: 520px; }
+  .hero-acoes { grid-template-columns: repeat(2, max-content); justify-content: center; max-width: none; }
   .escolher { max-width: 620px; gap: 16px; margin-left: 0; }
   .fichas { gap: 40px; margin: 0 -40px; padding: 4px 40px 14px; scroll-padding: 0 40px; }
   .ficha { padding: 30px; }
@@ -582,7 +583,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .hero-logo-wrap { grid-column: 1; grid-row: 1 / span 4; width: min(46vw, 80svh, 560px); }
   .hero-lema { grid-column: 2; margin-top: 10px; }
   .hero-texto { grid-column: 2; margin-left: 0; }
-  .hero-acoes { grid-column: 2; margin: 0; align-self: start; }
+  .hero-acoes { grid-column: 2; margin: 0; align-self: start; justify-content: start; }
   /* ficha em duas colunas: garrafa e nome à esquerda, o resto à direita */
   .ficha { display: grid; grid-template-columns: 290px 1fr; column-gap: 52px; align-content: start; padding: 40px 48px 44px; }
   .ficha > * { grid-column: 2; }
