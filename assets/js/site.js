@@ -1,11 +1,9 @@
 /* Chora Bebé · interações do site */
 import { cara, cabeca, chama, chamaD, chamaT, letras, malagueta, COR } from './arte.js';
-import { MOLHOS, molho, COMIDAS, NIVEIS, CALOR_MAX, CARA_LEITE, CARAS_INICIO, CARAS_CHORO } from './dados.js';
+import { MOLHOS, molho, CARAS_INICIO, CARAS_CHORO } from './dados.js';
 
 /* Chave da Web3Forms para a caixa de mensagens (não é secreta). Vazia = caixa fechada. */
 const CHAVE_MENSAGENS = '';
-/* Endereço do site (o do QR), para partilhar */
-const SITE = 'https://diogo-asal.github.io/chora-bebe/';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -30,6 +28,9 @@ function montarSprite() {
     `<symbol id="cb-chama-forma" viewBox="21 -66 315 406"><g transform="${chamaT()}"><path d="${chamaD()}" fill="currentColor"/></g></symbol>` +
     `<symbol id="cb-gota" viewBox="0 0 24 32"><path d="M12 1.5C12 1.5 2.5 14 2.5 21a9.5 9.5 0 0 0 19 0C21.5 14 12 1.5 12 1.5Z" fill="currentColor" stroke="#1e1e1e" stroke-width="2.4" stroke-linejoin="round"/><path d="M7.5 21.5a4.8 4.8 0 0 0 3 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></symbol>` +
     `<symbol id="cb-aviso" viewBox="0 0 32 32"><path d="M16 3 30 28H2Z" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/><path d="M16 11v8" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="23.6" r="2" fill="#ffd23f"/></symbol>`;
+  // malagueta pequena para usar em CSS (marcadores das regras)
+  const mini = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CHILI_VB[0]}">${malagueta(0)}</svg>`;
+  document.documentElement.style.setProperty('--malagueta', `url("data:image/svg+xml,${encodeURIComponent(mini)}")`);
 }
 /* <use> de um <symbol>: o viewBox de fora começa sempre em 0 0, senão o desenho sai do quadro */
 const useSVG = (id, vb, cls = '', extra = '') => {
@@ -119,7 +120,7 @@ function titulosTortos() {
   });
 }
 
-/* palavras compridas (SOBREVIVÊNCIA) não podem sair do ecrã */
+/* palavras compridas não podem sair do ecrã */
 function caberTitulos() {
   $$('.secao h2[data-titulo], .hero-lema, .rodape-dito').forEach((h) => {
     h.style.fontSize = '';
@@ -131,7 +132,7 @@ function caberTitulos() {
 }
 
 /* ------------------------------------------------------------------
-   Aparecer ao fazer scroll + contadores
+   Aparecer ao fazer scroll
 ------------------------------------------------------------------ */
 function aparecer() {
   const io = new IntersectionObserver((es) => {
@@ -141,7 +142,6 @@ function aparecer() {
       const irmaos = [...el.parentElement.children].filter((x) => x.hasAttribute('data-revela'));
       el.style.transitionDelay = `${Math.min(irmaos.indexOf(el), 6) * 70}ms`;
       el.classList.add('visto');
-      el.querySelectorAll('[data-conta]').forEach(contar);
       io.unobserve(el);
     });
   }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
@@ -151,17 +151,6 @@ function aparecer() {
   }), { threshold: .6 });
   $$('.secao h2[data-titulo]').forEach((el) => io2.observe(el));
 }
-function contar(el) {
-  const alvo = +el.dataset.conta, t0 = performance.now(), dur = alvo > 10 ? 1400 : 700;
-  if (reduzido) { el.textContent = alvo; return; }
-  const passo = (t) => {
-    const k = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
-    el.textContent = Math.round(alvo * e);
-    if (k < 1) requestAnimationFrame(passo);
-  };
-  requestAnimationFrame(passo);
-}
-
 /* ------------------------------------------------------------------
    Topo e menu
 ------------------------------------------------------------------ */
@@ -201,18 +190,152 @@ function topoEMenu() {
 }
 
 /* ------------------------------------------------------------------
+   Fogo vivo: o contorno da chama preta, empurrado para fora por um
+   ruído que sobe, redesenhado a cada momento (como labaredas a sério)
+------------------------------------------------------------------ */
+const ruido = (() => {
+  const p = [...Array(256).keys()], perm = new Uint8Array(512);
+  let sd = 1234567;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  const g = (h, x, y) => ((h & 1) ? -x : x) + ((h & 2) ? -y : y) * ((h & 4) ? .5 : 1);
+  const f = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), X = xi & 255, Y = yi & 255;
+    x -= xi; y -= yi;
+    const u = f(x), v = f(y);
+    const a = perm[X + perm[Y]], b = perm[X + 1 + perm[Y]], c = perm[X + perm[Y + 1]], d = perm[X + 1 + perm[Y + 1]];
+    const l1 = g(a, x, y) + u * (g(b, x - 1, y) - g(a, x, y));
+    const l2 = g(c, x, y - 1) + u * (g(d, x - 1, y - 1) - g(c, x, y - 1));
+    return l1 + v * (l2 - l1);
+  };
+})();
+function contornoChama(svg) {
+  const g = document.createElementNS(NS, 'g'), tmp = document.createElementNS(NS, 'path');
+  g.setAttribute('visibility', 'hidden');
+  tmp.setAttribute('d', chamaD());
+  g.appendChild(tmp); svg.appendChild(g);
+  const [a, b, c, d, e, f] = chamaT().match(/-?[\d.]+/g).map(Number);
+  const total = tmp.getTotalLength(), K = 1600, passo = total / K;
+  const lacos = []; let atual = [], ant = null;
+  for (let k = 0; k <= K; k++) {
+    const q = tmp.getPointAtLength(k * passo);
+    if (ant && Math.hypot(q.x - ant.x, q.y - ant.y) > passo * 4) { lacos.push(atual); atual = []; }
+    atual.push({ x: a * q.x + c * q.y + e, y: b * q.x + d * q.y + f });
+    ant = q;
+  }
+  lacos.push(atual);
+  g.remove();
+  const area = (l) => { let s = 0; for (let i = 0; i < l.length; i++) { const p = l[i], q = l[(i + 1) % l.length]; s += p.x * q.y - q.x * p.y; } return s / 2; };
+  const laco = lacos.reduce((m, l) => (Math.abs(area(l)) > Math.abs(area(m)) ? l : m));
+  const sinal = area(laco) > 0 ? 1 : -1;
+  // pontos à mesma distância uns dos outros
+  const ac = [0];
+  for (let i = 1; i < laco.length; i++) ac.push(ac[i - 1] + Math.hypot(laco[i].x - laco[i - 1].x, laco[i].y - laco[i - 1].y));
+  const N = 170, L = ac[ac.length - 1], pts = [];
+  for (let k = 0, j = 0; k < N; k++) {
+    const alvo = (k / N) * L;
+    while (j < ac.length - 2 && ac[j + 1] < alvo) j++;
+    const t = (alvo - ac[j]) / ((ac[j + 1] - ac[j]) || 1);
+    pts.push({ x: laco[j].x + (laco[j + 1].x - laco[j].x) * t, y: laco[j].y + (laco[j + 1].y - laco[j].y) * t });
+  }
+  let y0 = Infinity, y1 = -Infinity;
+  pts.forEach((p) => { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  return pts.map((p, i) => {
+    let tx = 0, ty = 0;
+    for (let k = 1; k <= 3; k++) { const q = pts[(i + k) % N], o = pts[(i - k + N) % N]; tx += q.x - o.x; ty += q.y - o.y; }
+    const l = Math.hypot(tx, ty) || 1;
+    return { x: p.x, y: p.y, nx: sinal * ty / l, ny: -sinal * tx / l, h: (y1 - p.y) / (y1 - y0) };
+  });
+}
+const curva = (q) => {
+  const n = q.length, F = (v) => v.toFixed(1);
+  let s = `M${F(q[0][0])} ${F(q[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = q[(i - 1 + n) % n], p1 = q[i], p2 = q[(i + 1) % n], p3 = q[(i + 2) % n];
+    s += `C${F(p1[0] + (p2[0] - p0[0]) / 6)} ${F(p1[1] + (p2[1] - p0[1]) / 6)} ${F(p2[0] - (p3[0] - p1[0]) / 6)} ${F(p2[1] - (p3[1] - p1[1]) / 6)} ${F(p2[0])} ${F(p2[1])}`;
+  }
+  return s + 'Z';
+};
+function fogoVivo(svg) {
+  const P = contornoChama(svg);
+  const camadas = [
+    { el: $('.fogo-1', svg), base: 5, amp: 44, v: 70, s: 0 },
+    { el: $('.fogo-2', svg), base: 2.6, amp: 24, v: 88, s: 41.7 }
+  ];
+  const brasas = $('.brasas', svg), vivas = [];
+  const cores = [COR.yellow, COR.orange, COR.orange, COR.chiliR];
+  let topo1 = [];
+  const desenha = (t) => {
+    camadas.forEach((C, ci) => {
+      const q = P.map((p) => {
+        const up = p.h * p.h * .8;
+        let dx = p.nx * (1 - up), dy = p.ny * (1 - up) - up;
+        const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+        const y = p.y + t * C.v;
+        const n = ruido(p.x * .032 + C.s, y * .022) * .72 + ruido(p.x * .09 + C.s * 2, y * .07 + 7.3) * .28;
+        const k = clamp(.42 + n * 1.7, 0, 1);
+        const dist = C.base * (.55 + .45 * p.h) + C.amp * Math.pow(k, 1.6) * (.1 + .9 * p.h * p.h);
+        return [p.x + dx * dist, p.y + dy * dist];
+      });
+      if (ci === 0) topo1 = q.filter((_, i) => P[i].h > .45);
+      C.el.setAttribute('d', curva(q));
+    });
+  };
+  const brasa = (dt) => {
+    if (vivas.length < 12 && Math.random() < dt * 4.5 && topo1.length) {
+      const [x, y] = topo1[Math.floor(Math.random() * topo1.length)];
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('fill', cores[Math.floor(Math.random() * cores.length)]);
+      brasas.appendChild(c);
+      vivas.push({ c, x, y, vx: rnd(-16, 16), vy: -rnd(45, 90), r: rnd(1.8, 3.8), vida: rnd(.8, 1.7), idade: 0, fase: rnd(0, 6) });
+    }
+    for (let i = vivas.length - 1; i >= 0; i--) {
+      const b = vivas[i];
+      b.idade += dt;
+      if (b.idade >= b.vida) { b.c.remove(); vivas.splice(i, 1); continue; }
+      b.x += (b.vx + Math.sin(b.idade * 7 + b.fase) * 10) * dt; b.y += b.vy * dt;
+      const k = b.idade / b.vida;
+      b.c.setAttribute('cx', b.x.toFixed(1)); b.c.setAttribute('cy', b.y.toFixed(1));
+      b.c.setAttribute('r', (b.r * (1 - k * .6)).toFixed(2));
+      b.c.setAttribute('opacity', (1 - k * k).toFixed(2));
+    }
+  };
+  desenha(0);
+  if (reduzido) return;
+  let raf = 0, ultimo = 0, ligado = false;
+  const passo = (now) => {
+    raf = requestAnimationFrame(passo);
+    if (now - ultimo < 30) return;
+    const dt = ultimo ? Math.min(.08, (now - ultimo) / 1000) : .03;
+    ultimo = now;
+    desenha(now / 1000);
+    brasa(dt);
+  };
+  const ligar = (sim) => {
+    if (sim === ligado) return;
+    ligado = sim;
+    if (sim) { ultimo = 0; raf = requestAnimationFrame(passo); } else cancelAnimationFrame(raf);
+  };
+  let aVista = true;
+  new IntersectionObserver(([e]) => { aVista = e.isIntersecting; ligar(aVista && !document.hidden); }).observe(svg);
+  document.addEventListener('visibilitychange', () => ligar(aVista && !document.hidden));
+  ligar(true);
+}
+
+/* ------------------------------------------------------------------
    Início: o bebé grande na chama
 ------------------------------------------------------------------ */
 function inicio() {
   const svg = $('#hero-svg');
-  const cx = 178, cy = 150;
-  const brilho = (esc, cor) => `<g transform="translate(${cx} ${cy}) scale(${esc}) translate(${-cx} ${-cy})"><g transform="${chamaT()}"><path d="${chamaD()}" fill="${cor}"/></g></g>`;
   svg.innerHTML =
-    `<g class="lume lume-1">${brilho(1.065, COR.orange)}</g>` +
-    `<g class="lume lume-2">${brilho(1.032, COR.chiliR)}</g>` +
+    `<g class="fogo"><path class="fogo-1" fill="${COR.orange}"/><path class="fogo-2" fill="${COR.chiliR}"/></g>` +
     `<g class="chama-preta">${chama()}</g>` +
     `<g class="letras-g">${letras()}</g>` +
-    `<g class="cabeca-g" id="hero-cabeca">${cabeca()}<g id="hero-cara"></g></g>`;
+    `<g class="cabeca-g" id="hero-cabeca">${cabeca()}<g id="hero-cara"></g></g>` +
+    '<g class="brasas"></g>';
+  fogoVivo(svg);
   let i = 0;
   const pintar = () => {
     const c = CARAS_INICIO[i];
@@ -272,269 +395,109 @@ function faiscas(x, y, n = 8) {
 }
 
 /* ------------------------------------------------------------------
-   Molhos: escolher a garrafa e ver a ficha
+   Garrafas: a estante e a folha com os detalhes de cada uma
 ------------------------------------------------------------------ */
-const nomeComida = (n) => COMIDAS.find((c) => c.nome.toLowerCase() === n.toLowerCase());
-function fichaHTML(m) {
+const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
+function folhaHTML(m) {
   const gotas = m.usa.gotas
     ? `<div class="dose-gotas">${Array.from({ length: m.usa.gotas }, (_, i) => useSVG('cb-gota', '0 0 24 32', i < 2 ? '' : 'gota-v', `style="color:${m.liquido}"`)).join('')}</div>`
     : '';
-  return `<article class="ficha" id="${m.id}" role="tabpanel" aria-label="${m.nome}" tabindex="-1">
-    <div class="ficha-cabeca">${garrafaSVG(m)}
-      <div><h3>${m.nome}</h3><p class="ficha-tipo">${m.tipo}</p>${forcaHTML(m.forca, 'forca-grande')}<p class="ficha-ml"><span>${m.ml} ml</span>${m.forca === 3 ? 'pica muito' : m.forca === 2 ? 'pica bem' : 'pica pouco'}</p></div>
+  const pica = m.forca === 3 ? 'pica muito' : m.forca === 2 ? 'pica bem' : 'pica pouco';
+  const [dura, ...resto] = m.dura.replace(/\.$/, '').split('. ');
+  return `<div class="folha-colunas"><header class="folha-cabeca">${garrafaSVG(m)}
+      <div><p class="folha-tipo">${m.tipo}</p><h2 id="folha-nome">${m.nome}</h2>${forcaHTML(m.forca, 'forca-grande')}<p class="folha-ml"><span>${m.ml} ml</span>${pica}</p></div>
+    </header>
+    <p class="folha-sabor">${m.sabor}</p>
+    <div class="folha-factos">
+      <div><h3>Dura</h3><p class="facto">${dura}</p>${resto.length ? `<p>${resto.join('. ')}.</p>` : ''}</div>
+      <div><h3>Guarda</h3><p>${m.guarda}</p></div>
     </div>
-    <p class="ficha-sabor">${m.sabor}</p>
-    <div class="ficha-bloco"><h4>Como se usa</h4>
+    <section class="folha-bloco"><h3>Como se usa</h3>
       <div class="dose"><span class="dose-num">${m.usa.quanto}</span><span class="dose-txt">${m.usa.onde}</span></div>${gotas}
-      <p class="dose-txt" style="margin:8px 0 0">${m.usa.extra[0].toUpperCase() + m.usa.extra.slice(1)}.</p></div>
-    <div class="ficha-bloco"><h4>Vai bem com</h4><div class="chips">${m.comidas.map((c) => nomeComida(c)
-      ? `<button class="chip" data-comida="${c}">${c}</button>` : `<span class="chip">${c}</span>`).join('')}</div></div>
-    <div class="ficha-bloco"><h4>Leva</h4><ul class="leva">${m.leva.map((x, i) => `<li>${chiliSVG(i % 2)}<span>${x}</span></li>`).join('')}</ul></div>
-    <div class="ficha-bloco ficha-duas"><div><h4>Guarda</h4><p>${m.guarda}</p></div><div><h4>Dura</h4><p>${m.dura}</p></div></div>
-    <p class="cuidado">${useSVG('cb-aviso', '0 0 32 32')}<span>${m.cuidado}</span></p>
-    <div class="ficha-acoes"><button class="botao botao-cheio" data-provar="${m.id}">Pôr à prova</button></div>
-  </article>`;
+      <p class="dose-extra">${maiuscula(m.usa.extra)}.</p></section>
+    <section class="folha-bloco"><h3>Vai bem com</h3>
+      <ul class="comidas">${m.comidas.map(([n, d]) => `<li><b>${n}</b><span>${d}</span></li>`).join('')}</ul></section>
+    <section class="folha-bloco"><h3>Leva</h3>
+      <ul class="leva">${m.leva.map((x, i) => `<li>${chiliSVG(i % 2)}<span>${x}</span></li>`).join('')}</ul></section>
+    <p class="cuidado">${useSVG('cb-aviso', '0 0 32 32')}<span>${m.cuidado}</span></p></div>`;
 }
-let escolherMolho = () => {};
-function molhos() {
-  const tabs = $('#escolher'), fichas = $('#fichas'), pontos = $('#fichas-pontos');
-  tabs.innerHTML = MOLHOS.map((m) => `<button role="tab" id="tab-${m.id}" aria-controls="${m.id}" aria-selected="false" data-id="${m.id}">${garrafaSVG(m)}<span class="escolher-nome">${m.nome}</span>${forcaHTML(m.forca)}</button>`).join('');
-  fichas.innerHTML = MOLHOS.map(fichaHTML).join('');
-  pontos.innerHTML = MOLHOS.map(() => '<i></i>').join('');
-  let atual = null;
-  const marcar = (id) => {
-    if (id === atual) return;
-    atual = id;
-    $$('[role="tab"]', tabs).forEach((b) => b.setAttribute('aria-selected', b.dataset.id === id));
-    $$('i', pontos).forEach((p, k) => p.classList.toggle('on', MOLHOS[k].id === id));
-    const f = $(`#${id} .garrafa-g`);
-    if (f && !reduzido) f.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(0)' }], { duration: 700, easing: 'ease-in-out' });
+function garrafas() {
+  const est = $('#estante'), dlg = $('#folha'), corpo = $('#folha-corpo');
+  const rot = [-1.4, 1, -.7, 1.3];
+  est.innerHTML = MOLHOS.map((m, i) => `<button class="prateleira" data-id="${m.id}" aria-haspopup="dialog" style="--r:${rot[i]}deg">
+      ${garrafaSVG(m)}<span class="prateleira-nome">${m.nome}</span>
+      <span class="prateleira-info">${m.ml} ml · ${m.dentro === 'aguardente' ? 'aguardente' : 'azeite'}</span>${forcaHTML(m.forca)}</button>`).join('');
+  let aberta = null, fechando = false;
+  const travar = (sim) => document.documentElement.classList.toggle('sem-scroll', sim);
+  const abrir = (id, { historico = true } = {}) => {
+    const m = molho(id);
+    if (!m) return;
+    corpo.innerHTML = folhaHTML(m);
+    corpo.scrollTop = 0;
+    aberta = id;
+    if (!dlg.open) {
+      dlg.showModal();
+      travar(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('dentro')));
+    }
+    if (historico) history.pushState({ folha: id }, '', `#${id}`);
+    const gg = $('.garrafa-g', corpo);
+    if (gg && !reduzido) gg.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 750, delay: 220, easing: 'ease-in-out' });
   };
-  escolherMolho = (id, { rolar = true, foco = false } = {}) => {
-    const f = $(`#${id}`);
-    if (!f) return;
-    marcar(id);
-    fichas.scrollTo({ left: f.offsetLeft - parseFloat(getComputedStyle(fichas).paddingLeft), behavior: reduzido ? 'auto' : 'smooth' });
-    history.replaceState(null, '', `#${id}`);
-    if (rolar) $('#molhos').scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
-    if (foco) f.focus({ preventScroll: true });
+  const fechar = ({ historico = true } = {}) => {
+    if (!dlg.open || fechando) return;
+    fechando = true;
+    dlg.classList.remove('dentro');
+    dlg.style.transform = '';
+    const fim = () => {
+      dlg.close();
+      travar(false);
+      fechando = false;
+      $(`[data-id="${aberta}"]`, est)?.focus({ preventScroll: true });
+      aberta = null;
+    };
+    if (reduzido) fim(); else setTimeout(fim, 360);
+    if (historico && history.state?.folha) history.back();
   };
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('[role="tab"]');
+  est.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]');
     if (!b) return;
     vibra(8);
-    escolherMolho(b.dataset.id, { rolar: false });
-    const f = $(`#${b.dataset.id}`);
-    const r = f.getBoundingClientRect();
-    if (r.top > innerHeight * .55 || r.top < 0) scrollBy({ top: r.top - 90, behavior: reduzido ? 'auto' : 'smooth' });
+    if (!reduzido) b.animate([{ transform: 'rotate(var(--r)) scale(1)' }, { transform: 'rotate(0deg) scale(.93)' }, { transform: 'rotate(var(--r)) scale(1)' }], { duration: 320, easing: 'ease-out' });
+    abrir(b.dataset.id);
   });
-  tabs.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const k = MOLHOS.findIndex((m) => m.id === atual), n = (k + (e.key === 'ArrowRight' ? 1 : MOLHOS.length - 1)) % MOLHOS.length;
-    escolherMolho(MOLHOS[n].id, { rolar: false });
-    $(`#tab-${MOLHOS[n].id}`).focus();
+  $('#folha-fechar').addEventListener('click', () => fechar());
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); fechar(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) fechar(); });
+  addEventListener('popstate', () => {
+    const id = history.state?.folha;
+    if (id && molho(id)) abrir(id, { historico: false });
+    else if (dlg.open) fechar({ historico: false });
   });
-  let rafF = 0;
-  fichas.addEventListener('scroll', () => {
-    cancelAnimationFrame(rafF);
-    rafF = requestAnimationFrame(() => {
-      const meio = fichas.scrollLeft + fichas.clientWidth / 2;
-      let melhor = null, dist = 1e9;
-      $$('.ficha', fichas).forEach((f) => { const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - meio); if (d < dist) { dist = d; melhor = f.id; } });
-      if (melhor && melhor !== atual) { marcar(melhor); history.replaceState(null, '', `#${melhor}`); }
-    });
-  }, { passive: true });
-  fichas.addEventListener('click', (e) => {
-    const c = e.target.closest('[data-comida]');
-    if (c) { escolherComida(c.dataset.comida, true); return; }
-    const p = e.target.closest('[data-provar]');
-    if (p) { escolherJogo(p.dataset.provar); $('#aguentas').scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' }); }
+  // arrastar a pega para baixo fecha a folha
+  const pega = $('#folha-pega');
+  let y0 = null, dy = 0;
+  pega.addEventListener('pointerdown', (e) => { y0 = e.clientY; dy = 0; pega.setPointerCapture(e.pointerId); dlg.style.transition = 'none'; });
+  pega.addEventListener('pointermove', (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.clientY - y0);
+    dlg.style.transform = `translateY(${dy}px)`;
   });
-  marcar(MOLHOS[0].id);
+  const solta = () => {
+    if (y0 === null) return;
+    y0 = null;
+    dlg.style.transition = '';
+    if (dy > 110) fechar(); else dlg.style.transform = '';
+  };
+  pega.addEventListener('pointerup', solta);
+  pega.addEventListener('pointercancel', solta);
+  // ligação direta para uma garrafa (por exemplo …/chora-bebe/#rum)
   const h = decodeURIComponent(location.hash.slice(1));
-  if (molho(h)) setTimeout(() => escolherMolho(h, { rolar: true, foco: true }), 60);
-}
-
-/* ------------------------------------------------------------------
-   Quanto aguentas?
------------------------------------------------------------------- */
-let escolherJogo = () => {};
-function jogo() {
-  const sec = $('#aguentas'), palco = $('#jogo-palco'), bebe = $('#jogo-bebe'), garrafa = $('#jogo-garrafa');
-  const frase = $('#jogo-frase'), conta = $('#jogo-conta'), bGota = $('#jogo-gota'), bLeite = $('#jogo-leite'), bPart = $('#jogo-partilhar');
-  const ficha = $('#jogo-molhos');
-  // fogo no fundo do palco
-  const fogoCores = [COR.orange, COR.chiliR, COR.yellow, COR.chiliR, COR.orange, COR.red, COR.yellow];
-  $('.jogo-fogo').innerHTML = fogoCores.map((c) => useSVG('cb-chama-forma', '21 -66 315 406', '', `style="color:${c}"`)).join('');
-  bebe.innerHTML = `<g class="cabeca-g">${cabeca({ tufo: COR.green })}<g id="jogo-cara"></g></g><circle id="jogo-boca" cx="176" cy="122" r=".5" fill="none"/>`;
-  ficha.innerHTML = MOLHOS.map((m) => `<button role="radio" aria-checked="false" data-id="${m.id}"><span>${m.nome}</span>${forcaHTML(m.forca)}</button>`).join('');
-
-  const S = { m: molho('bagaco'), calor: 0, gotas: 0, nivel: -1, ultima: 0, leite: false, depoisKO: 0, piada: false };
-  const de = (n) => `${n} ${n === 1 ? S.m.unidade[0] : S.m.unidade[1]}`;
-  const quente = [0x2a, 0x14, 0x14], ferve = [0x9c, 0x1c, 0x14];
-  const pintarCalor = () => {
-    const k = clamp(S.calor / CALOR_MAX, 0, 1);
-    const c = quente.map((a, i) => Math.round(a + (ferve[i] - a) * k));
-    const rgb = `rgb(${c.join(',')})`;
-    sec.style.backgroundColor = rgb;
-    sec.style.setProperty('--quente-atual', rgb);
-    sec.style.setProperty('--calor', k.toFixed(3));
-    palco.style.setProperty('--calor', k.toFixed(3));
-  };
-  const porFrase = (t) => { frase.textContent = t; frase.classList.remove('novo'); void frase.offsetWidth; frase.classList.add('novo'); };
-  const porCara = (c) => { $('#jogo-cara').innerHTML = cara(c, { color: true }); };
-  const atualizar = (forcar = false) => {
-    let n = 0;
-    NIVEIS.forEach((l, k) => { if (S.calor >= l.min) n = k; });
-    if (n !== S.nivel || forcar) {
-      const subiu = n > S.nivel;
-      S.nivel = n;
-      porCara(NIVEIS[n].cara);
-      porFrase(NIVEIS[n].texto);
-      if (subiu && n >= 3 && !reduzido) { palco.classList.remove('treme', 'treme-forte'); void palco.offsetWidth; palco.classList.add(n >= 5 ? 'treme-forte' : 'treme'); }
-      if (subiu && n >= 4) vibra(n >= 6 ? [60, 40, 90] : 40);
-    }
-    conta.textContent = S.gotas ? `${de(S.gotas)} de ${S.m.nome.toLowerCase()}` : `0 ${S.m.unidade[1]}`;
-    bLeite.hidden = S.calor <= 0;
-    bPart.hidden = S.nivel < 4;
-    pintarCalor();
-  };
-  palco.addEventListener('animationend', () => palco.classList.remove('treme', 'treme-forte'));
-  const pintarGarrafa = () => { garrafa.innerHTML = garrafaSVG(S.m).replace(/^<svg[^>]*>|<\/svg>$/g, ''); garrafa.setAttribute('viewBox', S.m.ml === 50 ? '0 0 100 200' : '0 0 100 244'); };
-  escolherJogo = (id) => {
-    S.m = molho(id) || S.m;
-    $$('button', ficha).forEach((b) => b.setAttribute('aria-checked', b.dataset.id === S.m.id));
-    bGota.textContent = S.m.unidade[0] === 'gota' ? 'Mais uma gota' : 'Mais um fio';
-    pintarGarrafa();
-    S.piada = false;
-    atualizar(true);
-  };
-  ficha.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { vibra(8); escolherJogo(b.dataset.id); } });
-
-  const KO = ['Ainda?!', 'O bebé já não responde.', 'Isto já é maldade.', 'Chamem a avó.', 'Leite. Agora.'];
-  const pingar = () => {
-    if (S.leite) return;
-    vibra(10);
-    garrafa.classList.add('aperta');
-    setTimeout(() => garrafa.classList.remove('aperta'), 140);
-    const pr = palco.getBoundingClientRect(), b = garrafa.querySelector('.bico').getBoundingClientRect(), m = $('#jogo-boca').getBoundingClientRect();
-    const x0 = b.left - pr.left, y0 = b.top - pr.top, x1 = m.left - pr.left, y1 = m.top - pr.top;
-    const g = document.createElement('div');
-    g.className = 'gota';
-    g.style.cssText = `--gx:${x0}px;--gy:${y0}px;--gd:${(y1 - y0).toFixed(0)}px;color:${S.m.liquido}`;
-    g.innerHTML = useSVG('cb-gota', '0 0 24 32', '', 'width="16" height="22"');
-    if (!reduzido) g.animate([{ translate: '0 0' }, { translate: `${(x1 - x0).toFixed(0)}px 0` }], { duration: 420, easing: 'linear', fill: 'forwards' });
-    $('#jogo-gotas').appendChild(g);
-    setTimeout(() => {
-      g.remove();
-      for (let k = 0; k < 5; k++) {
-        const s = document.createElement('i');
-        s.className = 'salpico';
-        const a = rnd(Math.PI * 1.05, Math.PI * 1.95), d = rnd(16, 34);
-        s.style.cssText = `left:${x1 - 4}px;top:${y1 - 4}px;--cor:${S.m.liquido};--sx:${(Math.cos(a) * d).toFixed(0)}px;--sy:${(Math.sin(a) * d).toFixed(0)}px`;
-        $('#jogo-gotas').appendChild(s);
-        setTimeout(() => s.remove(), 480);
-      }
-      bebe.classList.remove('engole'); void bebe.getBoundingClientRect(); bebe.classList.add('engole');
-      const antes = S.nivel;
-      S.calor = Math.min(CALOR_MAX + 3, S.calor + S.m.calor);
-      S.gotas++;
-      S.ultima = performance.now();
-      atualizar();
-      if (S.nivel === NIVEIS.length - 1 && antes === S.nivel) porFrase(KO[S.depoisKO++ % KO.length]);
-      else if (S.m.id === 'azeite-leve' && S.gotas >= 7 && S.nivel <= 3 && !S.piada) { S.piada = true; porFrase('O leve é para bebés. Experimenta o bagaço.'); }
-    }, reduzido ? 0 : 420);
-  };
-  bebe.addEventListener('animationend', () => bebe.classList.remove('engole'));
-  bGota.addEventListener('click', (e) => { e.stopPropagation(); pingar(); });
-  palco.addEventListener('click', pingar);
-  bLeite.addEventListener('click', () => {
-    if (S.leite) return;
-    S.leite = true;
-    vibra(20);
-    porCara(CARA_LEITE);
-    porFrase('Salvo pelo leite.');
-    const ini = S.calor, t0 = performance.now(), dur = reduzido ? 1 : 1300;
-    const desce = (t) => {
-      const k = clamp((t - t0) / dur, 0, 1);
-      S.calor = ini * (1 - k);
-      pintarCalor();
-      if (k < 1) requestAnimationFrame(desce);
-      else setTimeout(() => { S.leite = false; S.calor = 0; S.gotas = 0; S.depoisKO = 0; S.piada = false; S.nivel = -1; atualizar(true); }, 900);
-    };
-    requestAnimationFrame(desce);
-  });
-  bPart.addEventListener('click', async () => {
-    const texto = `Aguentei ${de(S.gotas)} de Chora Bebé ${S.m.nome.toLowerCase()}. E tu, aguentas quantas?`;
-    const url = SITE + '#aguentas';
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Chora Bebé', text: texto, url }); return; }
-      catch (e) { if (e.name === 'AbortError') return; /* sem partilha aqui: copia */ }
-    }
-    try {
-      await navigator.clipboard.writeText(`${texto} ${url}`);
-      porFrase('Copiado! Agora manda a alguém.');
-    } catch (e) { porFrase('Manda a alguém: diogo-asal.github.io/chora-bebe'); }
-  });
-  // arrefece devagar quando paras de dar gotas
-  let vivo = false;
-  new IntersectionObserver((es) => { vivo = es[0].isIntersecting; }).observe(sec);
-  setInterval(() => {
-    if (!vivo || S.leite || S.calor <= 0) return;
-    if (performance.now() - S.ultima < 2600) return;
-    S.calor = Math.max(0, S.calor - 1);
-    if (S.calor === 0) { S.gotas = 0; S.depoisKO = 0; }
-    atualizar();
-  }, 900);
-  escolherJogo('bagaco');
-}
-
-/* ------------------------------------------------------------------
-   Vai bem com quê?
------------------------------------------------------------------- */
-let escolherComida = () => {};
-function comida() {
-  const caixa = $('#pratos'), resp = $('#prato-resposta'), roleta = $('#roleta');
-  caixa.innerHTML = COMIDAS.map((c, i) => `<button class="prato" aria-pressed="false" style="--r:${(((i * 47) % 7) - 3) * .8}deg">${c.nome}</button>`).join('');
-  const bots = $$('.prato', caixa);
-  const mostrar = (c) => {
-    bots.forEach((b) => b.setAttribute('aria-pressed', b.textContent === c.nome));
-    resp.innerHTML = `<h3>${c.nome}?</h3><p>${c.dica}</p><div class="resposta-molhos">${c.molhos.map((id) => {
-      const m = molho(id);
-      return `<a class="resposta-molho" href="#${m.id}" data-ir="${m.id}">${garrafaSVG(m)}<span>${m.nome}<small>${m.ml} ml · força ${m.forca}</small></span></a>`;
-    }).join('')}</div>`;
-  };
-  escolherComida = (nome, rolar = false) => {
-    const c = COMIDAS.find((x) => x.nome === nome);
-    if (!c) return;
-    mostrar(c);
-    if (rolar) $('#comida').scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
-  };
-  caixa.addEventListener('click', (e) => { const b = e.target.closest('.prato'); if (b) { vibra(8); escolherComida(b.textContent); } });
-  resp.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-ir]');
-    if (!a) return;
-    e.preventDefault();
-    escolherMolho(a.dataset.ir, { rolar: true });
-  });
-  roleta.addEventListener('click', () => {
-    if (roleta.disabled) return;
-    roleta.disabled = true;
-    const fim = Math.floor(Math.random() * COMIDAS.length);
-    const voltas = reduzido ? 1 : COMIDAS.length + 6 + ((fim - COMIDAS.length - 6) % COMIDAS.length + COMIDAS.length) % COMIDAS.length;
-    let k = 0, i = 0;
-    bots.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const passo = () => {
-      bots.forEach((b) => b.classList.remove('roda'));
-      i = (fim - voltas + k + COMIDAS.length * 10) % COMIDAS.length;
-      bots[i].classList.add('roda');
-      vibra(4);
-      k++;
-      if (k <= voltas) setTimeout(passo, 50 + Math.pow(k / voltas, 3) * 320);
-      else { bots[i].classList.remove('roda'); mostrar(COMIDAS[fim]); roleta.disabled = false; roleta.textContent = 'Roda outra vez'; vibra(30); }
-    };
-    passo();
-  });
+  if (molho(h)) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#garrafas`);
+    $('#garrafas').scrollIntoView();
+    abrir(h);
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -628,9 +591,7 @@ function arrancar() {
   titulosTortos();
   topoEMenu();
   inicio();
-  molhos();
-  jogo();
-  comida();
+  garrafas();
   linha();
   mensagens();
   aparecer();
