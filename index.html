@@ -2,31 +2,220 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chora Bebé · piri-piri caseiro</title>
-<meta name="description" content="Molhos piri-piri caseiros Chora Bebé. Natal 2026.">
-<meta name="theme-color" content="#211e1e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B6%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<style>
-html,body{margin:0;height:100%}
-body{background:#211e1e;color:#f8f4ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
-main{max-width:420px}
-svg{width:120px;height:auto;transform:rotate(-12deg)}
-h1{font-size:clamp(44px,13vw,72px);line-height:.9;margin:20px 0 8px;letter-spacing:-.02em;font-weight:900;text-transform:uppercase}
-h1 span{display:block;transform:rotate(-3deg)}
-.tag{display:inline-block;background:#e8262d;color:#f8f4ea;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
-p{opacity:.85;font-size:17px;line-height:1.5;margin:28px 0 0}
-small{display:block;margin-top:36px;opacity:.5;font-size:13px}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chora Bebé · piri-piri feito em casa</title>
+<meta name="description" content="Os molhos piri-piri Chora Bebé: o que leva cada garrafa, como se usa, com que comidas e até quando. Não sejas bebé.">
+<meta name="theme-color" content="#f8f4ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icone-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Chora Bebé · piri-piri feito em casa">
+<meta property="og:description" content="Os molhos, como se usam e com que comidas. Não sejas bebé.">
+<meta property="og:url" content="https://diogo-asal.github.io/chora-bebe/">
+<meta property="og:image" content="https://diogo-asal.github.io/chora-bebe/assets/img/partilha.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
+<a class="saltar" href="#molhos">Saltar para os molhos</a>
+
+<!-- símbolos reutilizados (o logótipo, a cabeça e as malaguetas entram aqui pelo site.js) -->
+<svg class="sprite" aria-hidden="true" focusable="false"><defs id="sprite"></defs></svg>
+
+<header class="topo" id="topo">
+  <a class="topo-marca" href="#inicio" aria-label="Chora Bebé, voltar ao início">
+    <svg class="topo-cabeca" viewBox="0 0 136 146" aria-hidden="true"><use href="#cb-cabeca" width="136" height="146"/></svg>
+    <span>Chora Bebé</span>
+  </a>
+  <button class="topo-menu" id="abrir-menu" aria-expanded="false" aria-controls="menu">
+    <span class="topo-menu-txt">Menu</span>
+    <span class="hamb" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+
+<nav class="menu" id="menu" aria-label="Secções" hidden>
+  <ul>
+    <li><a href="#molhos"><small>01</small>As garrafas</a></li>
+    <li><a href="#aguentas"><small>02</small>Quanto aguentas?</a></li>
+    <li><a href="#comida"><small>03</small>Vai bem com quê?</a></li>
+    <li><a href="#manual"><small>04</small>Manual de sobrevivência</a></li>
+    <li><a href="#historia"><small>05</small>Da varanda à mesa</a></li>
+    <li><a href="#mensagens"><small>06</small>Choraste? Conta.</a></li>
+  </ul>
+  <div class="menu-chamas" aria-hidden="true"></div>
+</nav>
+
 <main>
-<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M18 30c10-14 40-16 70-8 10 3 18 8 20 12-6 6-30 14-58 12C30 45 14 40 18 30z" fill="#e8262d"/><path d="M20 30c-6-4-10-10-8-18 4 2 8 8 9 13" fill="none" stroke="#3fb33f" stroke-width="5" stroke-linecap="round"/><path d="M40 28c10-4 26-4 38-1" fill="none" stroke="#f8f4ea" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>
-<h1><span>Chora</span><span>Bebé</span></h1>
-<div class="tag">piri-piri caseiro</div>
-<p>Estamos ainda a preparar esta página.<br>Em breve vais encontrar aqui os molhos, os ingredientes, a validade e ideias para os usar.</p>
-<p>Até lá: umas gotas chegam. Não sejas bebé.</p>
-<small>Feito em casa · Natal 2026</small>
+
+<!-- ============ INÍCIO ============ -->
+<section class="secao hero" id="inicio" data-cor="#f8f4ea">
+  <div class="hero-flutua" aria-hidden="true"></div>
+  <div class="hero-in">
+    <p class="selo selo-topo" data-revela>Piri-piri feito em casa · Natal 2026</p>
+    <h1 class="hero-logo-wrap">
+      <span class="sr">Chora Bebé</span>
+      <button class="hero-logo" id="hero-logo" aria-label="Chora Bebé. Toca no bebé para lhe mudar a cara.">
+        <svg id="hero-svg" viewBox="10 -80 336 432" aria-hidden="true"></svg>
+      </button>
+      <span class="hero-toca" aria-hidden="true">toca-me<svg viewBox="0 0 60 40"><path d="M4 30 C 18 6, 38 4, 54 14 M 44 6 L 55 14 L 45 22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </h1>
+    <p class="hero-lema" data-titulo>Não sejas bebé.</p>
+    <p class="hero-texto" data-revela>Quatro molhos piri-piri, feitos em casa com as malaguetas da nossa varanda. Aqui explicamos o que é cada um, como se usa e com que comidas fica bem.</p>
+    <div class="hero-acoes" data-revela>
+      <a class="botao botao-cheio" href="#molhos">Qual é a minha garrafa?</a>
+      <a class="botao botao-linha" href="#aguentas">Quanto aguento?</a>
+    </div>
+  </div>
+  <div class="pingos pingos-creme" aria-hidden="true"></div>
+</section>
+
+<!-- ============ MOLHOS ============ -->
+<section class="secao molhos" id="molhos" data-cor="#1e1e1e">
+  <div class="secao-in">
+    <p class="secao-num">01</p>
+    <h2 data-titulo>Qual é a tua garrafa?</h2>
+    <p class="secao-lead">Toca na que tens na mão. As de 50 ml são de aguardente, as de 100 ml são de azeite.</p>
+    <div class="escolher" id="escolher" role="tablist" aria-label="Escolhe o molho"></div>
+    <div class="fichas" id="fichas"></div>
+    <p class="fichas-pontos" id="fichas-pontos" aria-hidden="true"></p>
+  </div>
+  <div class="pingos pingos-tinta" aria-hidden="true"></div>
+</section>
+
+<!-- ============ QUANTO AGUENTAS ============ -->
+<section class="secao aguentas" id="aguentas" data-cor="#2a1414">
+  <div class="secao-in">
+    <p class="secao-num">02</p>
+    <h2 data-titulo>Quanto aguentas?</h2>
+    <p class="secao-lead">Escolhe o molho e dá-lhe gotas ao bebé. Uma de cada vez, sem batota.</p>
+    <div class="jogo-molhos" id="jogo-molhos" role="radiogroup" aria-label="Molho do jogo"></div>
+    <div class="jogo" id="jogo">
+      <div class="jogo-palco" id="jogo-palco">
+        <div class="jogo-fogo" aria-hidden="true"></div>
+        <svg class="jogo-bebe" id="jogo-bebe" viewBox="112 0 206 176" role="img" aria-label="O bebé"></svg>
+        <svg class="jogo-garrafa garrafa" id="jogo-garrafa" viewBox="0 0 100 200" aria-hidden="true"></svg>
+        <div class="jogo-gotas" id="jogo-gotas" aria-hidden="true"></div>
+        <p class="jogo-recorde" id="jogo-recorde"></p>
+      </div>
+      <p class="jogo-frase" id="jogo-frase" aria-live="polite">Abre a boca, bebé.</p>
+      <p class="termometro-nome" aria-hidden="true"><span>escala de choro</span><span>KO</span></p>
+      <div class="termometro" aria-hidden="true"><div class="termometro-barra" id="termometro"></div></div>
+      <p class="jogo-conta" id="jogo-conta">0 gotas</p>
+      <div class="jogo-acoes">
+        <button class="botao botao-cheio botao-grande" id="jogo-gota">Mais uma gota</button>
+        <button class="botao botao-linha" id="jogo-leite" hidden>Beber leite</button>
+        <button class="botao botao-linha" id="jogo-partilhar" hidden>Desafiar alguém</button>
+      </div>
+    </div>
+  </div>
+  <div class="pingos pingos-quente" aria-hidden="true"></div>
+</section>
+
+<!-- ============ COMIDA ============ -->
+<section class="secao comida" id="comida" data-cor="#d94d55">
+  <div class="secao-in">
+    <p class="secao-num">03</p>
+    <h2 data-titulo>Vai bem com quê?</h2>
+    <p class="secao-lead">Escolhe o que vais comer. Nós dizemos o molho e a dose.</p>
+    <div class="pratos" id="pratos"></div>
+    <button class="botao botao-tinta roleta-botao" id="roleta">Não sei o que comer</button>
+    <div class="prato-resposta" id="prato-resposta" aria-live="polite"></div>
+  </div>
+  <div class="pingos pingos-vermelho" aria-hidden="true"></div>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section class="secao manual" id="manual" data-cor="#f8f4ea">
+  <div class="secao-in">
+    <p class="secao-num">04</p>
+    <h2 data-titulo>Manual de sobrevivência</h2>
+    <p class="secao-lead">Oito regras para chorar só o necessário.</p>
+    <ol class="regras">
+      <li data-revela><b>Às gotas, não aos golos</b>Os de aguardente são para pingar: vira a garrafa e deixa cair. 2 a 5 gotas por prato chegam bem.</li>
+      <li data-revela><b>Longe do lume</b>Os de aguardente têm álcool. Nunca os deites sobre brasas nem chama, porque pegam fogo.</li>
+      <li data-revela><b>Agita o azeite</b>Antes de usar, agita. Se ficar turvo no frio, é normal: passa à temperatura ambiente.</li>
+      <li data-revela><b>Pincel? Numa taça</b>Para pincelar a grelha, deita primeiro o azeite numa taça. O pincel nunca entra na garrafa.</li>
+      <li data-revela><b>Atesta o azeite</b>Quando o azeite baixar, podes atestar a garrafa com mais azeite.</li>
+      <li data-revela><b>Guarda no escuro</b>No armário, bem fechado, longe da luz e do fogão.</li>
+      <li data-revela><b>Na dúvida, deita fora</b>Bolor, bolhas ou um cheiro estranho? Não arrisques.</li>
+      <li data-revela><b>Ardeu demais?</b>Leite, iogurte ou um bocado de pão. A água quase não ajuda.</li>
+    </ol>
+    <div class="validade" data-revela>
+      <h3>Até quando?</h3>
+      <p>A data está atrás, no autocolante do QR. Em regra:</p>
+      <dl>
+        <div><dt>Aguardente</dt><dd>6 meses<small>o bagaço aguenta mais</small></dd></div>
+        <div><dt>Azeite</dt><dd>3 a 6 meses<small>longe da luz e do calor</small></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="pingos pingos-creme" aria-hidden="true"></div>
+</section>
+
+<!-- ============ HISTÓRIA ============ -->
+<section class="secao historia" id="historia" data-cor="#fdadae">
+  <div class="secao-in">
+    <p class="secao-num">05</p>
+    <h2 data-titulo>Da varanda à tua mesa</h2>
+    <p class="secao-lead">Uma planta de piri-piri, uma varanda e demasiadas malaguetas para comer sozinhos.</p>
+    <div class="numeros">
+      <div data-revela><b data-conta="550">550</b><span>malaguetas colhidas</span></div>
+      <div data-revela><b data-conta="3">3</b><span>frascos-mãe</span></div>
+      <div data-revela><b data-conta="50">50</b><span>garrafas, mais coisa menos coisa</span></div>
+      <div data-revela><b data-conta="1">1</b><span>varanda</span></div>
+    </div>
+    <ol class="linha" id="linha">
+      <li data-revela><time>5 nov</time><b>A colheita</b>550 malaguetas piri-piri, vermelhas e firmes, cortadas com tesoura (e luvas).</li>
+      <li data-revela><time>7 nov</time><b>Os frascos-mãe</b>Dois frascos de bagaço e um de rum, cheios de malaguetas abertas ao meio, a curtir no escuro.</li>
+      <li data-revela><time>nov</time><b>A secar</b>As malaguetas do azeite secaram devagar, viradas de dois em dois dias, até partirem em vez de dobrar.</li>
+      <li data-revela><time>24 nov</time><b>Primeira coagem</b>O álcool da primeira ronda saiu coado. Os frascos-mãe levaram álcool novo para a segunda.</li>
+      <li data-revela><time>dez</time><b>O azeite</b>8 malaguetas secas e uma folha de louro no leve. 16 malaguetas tostadas no forno no forte.</li>
+      <li data-revela><time>dez</time><b>As garrafinhas</b>Segunda coagem e garrafas cheias, cada uma de aguardente com uma malagueta inteira lá dentro.</li>
+      <li data-revela><time>25 dez</time><b>A tua mesa</b>Rótulo, laço e cá está. Agora é contigo.</li>
+    </ol>
+  </div>
+  <div class="pingos pingos-rosa" aria-hidden="true"></div>
+</section>
+
+<!-- ============ MENSAGENS ============ -->
+<section class="secao mensagens" id="mensagens" data-cor="#1e1e1e">
+  <div class="secao-in">
+    <p class="secao-num">06</p>
+    <h2 data-titulo>Choraste? Conta.</h2>
+    <p class="secao-lead">Diz-nos o que achaste, com que comida experimentaste ou só quanto choraste.</p>
+    <form class="recado" id="recado" novalidate>
+      <fieldset class="recado-molhos">
+        <legend>Que molho provaste?</legend>
+        <div class="chips" id="recado-molhos"></div>
+      </fieldset>
+      <fieldset class="recado-choro">
+        <legend>Quanto choraste?</legend>
+        <div class="caras" id="recado-caras"></div>
+      </fieldset>
+      <label class="campo"><span>O teu nome <small>(se quiseres)</small></span><input name="nome" autocomplete="given-name" maxlength="80"></label>
+      <label class="campo"><span>Mensagem</span><textarea name="mensagem" rows="4" maxlength="2000" required placeholder="Pus no caldo verde e ainda estou a chorar…"></textarea></label>
+      <input type="checkbox" name="botcheck" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="botao botao-cheio botao-grande" type="submit" id="recado-enviar">Enviar</button>
+      <p class="recado-estado" id="recado-estado" role="status"></p>
+    </form>
+  </div>
+</section>
+
 </main>
+
+<footer class="rodape" data-cor="#d94d55">
+  <p class="rodape-dito" data-titulo>Pimenta no cu dos outros é refresco.</p>
+  <p class="rodape-pe">Chora Bebé · piri-piri feito em casa · Natal 2026</p>
+  <a class="rodape-subir" href="#inicio">Voltar ao início <span aria-hidden="true">↑</span></a>
+</footer>
+
+<noscript><p class="semjs">Este site precisa de JavaScript para mostrar os molhos e os desenhos.</p></noscript>
 </body>
 </html>

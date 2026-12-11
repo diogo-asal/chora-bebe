@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Ícones e imagem de partilha</title>
+<!-- Abre com um servidor local (ver README) ou corre: node ferramentas/gerar_icones.js -->
+<style>
+  @font-face { font-family: 'Lilita'; src: url('../assets/fonts/lilita-one.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'Bricolage'; src: url('../assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: block; }
+  body { margin: 0; background: #888; display: grid; gap: 30px; padding: 30px; justify-items: start; }
+  #favicon, #icone { width: 180px; height: 180px; display: block; }
+  #partilha {
+    width: 1200px; height: 630px; position: relative; overflow: hidden;
+    background: #f8f4ea; color: #1e1e1e; display: grid; grid-template-columns: 560px 1fr; align-items: center;
+    font-family: 'Bricolage', sans-serif;
+  }
+  #partilha .logo { width: 436px; height: 560px; margin: 0 0 0 78px; }
+  #partilha .texto { padding-right: 70px; }
+  #partilha .selo { display: inline-block; background: #1e1e1e; color: #f8f4ea; font-weight: 700; font-size: 26px; padding: 8px 20px; border-radius: 99px; }
+  #partilha h1 { font-family: 'Lilita', sans-serif; font-weight: 400; font-size: 116px; line-height: .88; margin: 28px 0 26px; text-transform: uppercase; letter-spacing: .01em; }
+  #partilha p { font-size: 31px; line-height: 1.25; margin: 0; font-weight: 600; max-width: 21ch; }
+</style>
+</head>
+<body>
+<svg id="favicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"></svg>
+<svg id="icone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"></svg>
+<div id="partilha">
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="10 -80 336 432"></svg>
+  <div class="texto">
+    <span class="selo">Piri-piri feito em casa · Natal 2026</span>
+    <h1>Não sejas bebé.</h1>
+    <p>Os molhos, como se usam e com que comidas.</p>
+  </div>
+</div>
+<script type="module">
+  import { cara, cabeca, chama, chamaD, chamaT, letras, COR } from '../assets/js/arte.js';
+  import { CARAS_INICIO } from '../assets/js/dados.js';
+  const rosto = cara(CARAS_INICIO[0], { color: false });
+  const cab = cabeca() + rosto;
+  // cabeça: caixa 148..269 × 25..160 no desenho; centro (208.5, 92.5)
+  const cabeca_em = (cx, cy, alt) => {
+    const e = alt / 140;
+    return `<g transform="translate(${cx} ${cy}) scale(${e}) translate(-208.5 -92.5)">${cab}</g>`;
+  };
+  document.querySelector('#favicon').innerHTML =
+    `<rect width="64" height="64" rx="14" fill="${COR.chiliR}"/>` + cabeca_em(32, 33.5, 54);
+  document.querySelector('#icone').innerHTML =
+    `<rect width="180" height="180" fill="${COR.chiliR}"/>` + cabeca_em(90, 93, 126);
+  const cx = 178, cy = 150;
+  const brilho = (esc, cor) => `<g transform="translate(${cx} ${cy}) scale(${esc}) translate(${-cx} ${-cy})"><g transform="${chamaT()}"><path d="${chamaD()}" fill="${cor}"/></g></g>`;
+  document.querySelector('#partilha .logo').innerHTML =
+    brilho(1.065, COR.orange) + brilho(1.032, COR.chiliR) + chama() + letras() + cabeca() + rosto;
+  document.fonts.ready.then(() => document.body.dataset.pronto = '1');
+</script>
+</body>
+</html>
