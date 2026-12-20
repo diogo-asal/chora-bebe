@@ -1,6 +1,6 @@
 /* «Choraste?»: uma pergunta de cada vez (escolhida a 20/12/2026, a «d» do artefacto de opções).
    garrafa → quanto choraste → provaste mais alguma? → nome (se quiseres) e mensagem.
-   Entrega { nome, msg, provas: [{ molho, choro }] } a quem envia (enviarRecado em va.js).
+   Entrega { nome, msg, bot, provas: [{ molho, choro }] } a quem envia (enviarRecado em va.js), que devolve '' ou o erro.
    O nome não é obrigatório e vem antes da mensagem (20/12, 16:50). */
 import { $, $$, cabecaSVG, vibra, faiscas, reduzido } from './comum.js';
 import { MOLHOS } from './dados.js';
@@ -15,6 +15,7 @@ const mensagemHTML = () => `<div class="conta-passo">
       <input name="nome" autocomplete="given-name" maxlength="80" placeholder="Como te chamas?"></label>
     <label class="campo"><span class="campo-rotulo">Com que comida? Como foi?</span>
       <textarea name="mensagem" rows="3" maxlength="2000" placeholder="Pus no caldo verde e ainda estou a chorar…"></textarea></label>
+    <input type="checkbox" name="botcheck" class="conta-isco" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="conta-fim"><p class="conta-estado" role="status"></p><button class="botao botao-vermelho" type="submit">Enviar</button></div>
   </div>`;
 const pulsa = (el) => { el.classList.remove('pula'); void el.offsetWidth; el.classList.add('pula'); };
@@ -26,14 +27,20 @@ function avisador(form) {
     el?.scrollIntoView?.({ block: 'center', behavior: reduzido ? 'auto' : 'smooth' });
   };
 }
-// fim comum: valida o nome, faíscas no botão, entrega e limpa
-function entregar(form, provas, aoEnviar, avisar) {
+// fim comum: valida, entrega e espera pela resposta. aoEnviar devolve '' quando correu bem, ou o texto do erro;
+// só se limpa o que foi escrito quando a mensagem foi mesmo enviada (se falhar, fica tudo para tentar outra vez).
+// botcheck é um isco escondido: quem o marca é um robô, e a Web3Forms deita a mensagem fora.
+async function entregar(form, provas, aoEnviar, avisar) {
   const msg = form.mensagem.value.trim(), nome = form.nome.value.trim();
   if (!provas.length && !msg) return avisar('Escolhe uma garrafa ou escreve qualquer coisa.'), false;
-  $('.conta-estado', form).textContent = '';
-  const b = $('button[type="submit"]', form).getBoundingClientRect();
-  faiscas(b.left + b.width / 2, b.top, 12);
-  aoEnviar({ nome, msg, provas: provas.map(([id, choro]) => ({ molho: POR_ID[id], choro })) });
+  const estado = $('.conta-estado', form), bt = $('button[type="submit"]', form);
+  estado.textContent = 'A enviar…'; bt.disabled = true;
+  const erro = await aoEnviar({ nome, msg, bot: form.botcheck.checked, provas: provas.map(([id, choro]) => ({ molho: POR_ID[id], choro })) });
+  bt.disabled = false;
+  if (erro) { avisar(erro, bt); return false; }
+  estado.textContent = '';
+  const r = bt.getBoundingClientRect();
+  faiscas(r.left + r.width / 2, r.top, 12);
   form.reset();
   return true;
 }
@@ -107,9 +114,9 @@ export function montarConta(caixa, aoEnviar, fechada = '') {
   });
   form.nome.addEventListener('input', () => form.nome.removeAttribute('aria-invalid'));
   if (fechada) { $('button[type="submit"]', form).disabled = true; $('.conta-estado', form).textContent = fechada; }
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (fechada) return;
-    if (entregar(form, [...provas], aoEnviar, avisar)) { provas.clear(); desenharFeitas(); ir('garrafa'); }
+    if (fechada || $('button[type="submit"]', form).disabled) return;
+    if (await entregar(form, [...provas], aoEnviar, avisar)) { provas.clear(); desenharFeitas(); ir('garrafa'); }
   });
 }

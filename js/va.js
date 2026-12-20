@@ -149,23 +149,31 @@ function irPara(id) {
 const CHORO_N = ['Nada', 'Um bocadinho', 'Quase', 'Chorei', 'Deitei fogo'];
 const recadoTexto = ({ nome, msg, provas }) =>
   [`De: ${nome || '(sem nome)'}`, ...provas.map((p) => `${p.molho.nome}: ${CHORO_N[p.choro]}`), '', msg || '(sem mensagem)'].join('\n');
+// devolve '' quando a mensagem seguiu (e abre a janela «Recebido!»), ou o texto do erro para mostrar no formulário
 async function enviarRecado(r) {
   const assunto = `Chora Bebé: mensagem de ${r.nome || 'alguém'}`;
   if (CHAVE_MENSAGENS) {
     try {
       const resp = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: CHAVE_MENSAGENS, subject: assunto, from_name: r.nome, message: recadoTexto(r) })
+        body: JSON.stringify({
+          access_key: CHAVE_MENSAGENS, subject: assunto, from_name: 'Site Chora Bebé',
+          name: r.nome || '(sem nome)', message: recadoTexto(r), botcheck: r.bot ? true : ''
+        })
       });
-      if (!resp.ok) throw new Error(resp.status);
-      return abrirRecebido(r, '');
-    } catch (e) { if (!EMAIL) return abrirRecebido(r, 'Não deu para enviar agora. Tenta outra vez daqui a pouco.'); }
+      const j = await resp.json().catch(() => ({}));
+      if (!resp.ok || j.success === false) throw new Error(j.message || resp.status);
+      abrirRecebido(r, '');
+      return '';
+    } catch (e) { if (!EMAIL) return 'Não deu para enviar agora. Tenta outra vez daqui a pouco.'; }
   }
   if (EMAIL) {
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(recadoTexto(r))}`;
-    return abrirRecebido(r, 'Abrimos o teu email com a mensagem já escrita. Só falta carregar em enviar.');
+    abrirRecebido(r, 'Abrimos o teu email com a mensagem já escrita. Só falta carregar em enviar.');
+    return '';
   }
   abrirRecebido(r);
+  return '';
 }
 
 function abrirPagina(id) {

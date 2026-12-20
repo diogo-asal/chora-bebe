@@ -104,4 +104,5 @@
 .cd-mini svg { width: 100%; height: 100%; }
 .cd-tira { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--creme); font: 700 18px/1 var(--texto); cursor: pointer; }
 .cd form.conta { gap: 12px; }
-
+/* isco para robôs (botcheck da Web3Forms): nunca se vê */
+.conta-isco { display: none; }
