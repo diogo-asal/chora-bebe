@@ -25,7 +25,7 @@ Na história, a faixa das fotos ocupa a largura toda e desvanece-se dos lados.
 | --- | --- |
 | `index.html` | A página (vazia: o JavaScript monta tudo) |
 | `js/app.js` | Arranque |
-| `js/va.js` | O início, as três páginas e o envio das mensagens (`CHAVE_MENSAGENS`, `EMAIL`) |
+| `js/va.js` | O início, as três páginas e o envio das mensagens (`URL_MENSAGENS`) |
 | `js/dados.js` | **Os molhos**: nome, sabor, dose, comidas, ingredientes, validade |
 | `js/conteudo.js` | Textos dos balões e regras de cuidado |
 | `js/historias.js`, `js/historia-fotos.js` | A história com as fotos (textos de cada passo em `historia-fotos.js`) |
@@ -42,9 +42,17 @@ Na história, a faixa das fotos ocupa a largura toda e desvanece-se dos lados.
 
 ## Caixa de mensagens
 
-Usa a [Web3Forms](https://web3forms.com) (grátis, 250 mensagens por mês). A chave vai em `CHAVE_MENSAGENS`, no topo de `js/va.js`.
-A chave não é secreta: só serve para enviar mensagens para o email associado.
-Com a chave vazia, a caixa aparece fechada («A caixa de mensagens abre muito em breve.») e nada é enviado.
+As mensagens vão para a Google Sheet «Chora Bebé · mensagens» do Diogo: uma linha por mensagem, com data, nome,
+uma coluna por garrafa (quanto chorou), mensagem, tamanho do ecrã e língua. A folha também manda um email de aviso.
+O código da folha (Apps Script, publicado como aplicação web) está em `ferramentas/mensagens-apps-script.gs`;
+o URL `/exec` vai em `URL_MENSAGENS`, no topo de `js/va.js`. Sem URL, a caixa aparece fechada e nada é enviado.
+Depois de mudar o script: Implementar → Gerir implementações → editar → Nova versão (o URL fica igual).
+
+## Estatísticas
+
+[Umami Cloud](https://cloud.umami.is) (conta do Diogo, sem cookies): visitas, país, aparelho, tempo no site.
+O código está no `<head>` de `index.html`. Cliques com nome via `conta()` em `js/comum.js`:
+`página`, `garrafa`, `balão` e `mensagem enviada`.
 
 ## Regenerar desenhos
 
