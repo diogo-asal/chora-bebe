@@ -12,6 +12,8 @@ export const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const vibra = (p) => { try { if (!reduzido) navigator.vibrate?.(p); } catch (e) { /* sem vibração */ } };
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// estatísticas (Umami, ver index.html): conta um clique com nome; sem Umami (protótipo, bloqueador) não faz nada
+export const conta = (evento, dados) => { try { window.umami?.track(evento, dados); } catch (e) { /* sem estatísticas */ } };
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 0;
 

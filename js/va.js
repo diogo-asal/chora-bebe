@@ -1,7 +1,7 @@
 /* Versão A · Um ecrã só.
    Padrão: os sítios entram de lado (e voltam), as coisas sobem de baixo numa janela. Nunca há scroll. */
 import { logoAnimado } from './logo-animado.js';
-import { $, $$, ICONE, BOLINHAS_TOSCAS, garrafaSVG, picaTexto, useSVG, faiscas, vibra, empurrar, voltar, limparPilha, abrirFolha, reduzido } from './comum.js';
+import { $, $$, ICONE, BOLINHAS_TOSCAS, garrafaSVG, picaTexto, useSVG, faiscas, vibra, empurrar, voltar, limparPilha, abrirFolha, reduzido, conta } from './comum.js';
 import { criarGarrafa } from './garrafa3d.js';
 import { MOLHOS } from './dados.js';
 import { REGRAS } from './conteudo.js';
@@ -25,14 +25,13 @@ const garrafasHTML = () => `<div class="va-g3" id="va-g3"></div>
   </div>
   <div class="slider-pontos" aria-hidden="true">${MOLHOS.map(() => '<i></i>').join('')}</div>`;
 
-/* «Choraste? Conta.» vai para o email de quem fez os molhos.
-   Com a chave do Web3Forms (grátis, em web3forms.com) envia sem sair do site.
-   Sem chave mas com EMAIL, abre o email de quem escreve com a mensagem já escrita.
-   Sem nenhum dos dois, no site a sério a caixa fica fechada («abre muito em breve») e não finge que enviou;
+/* «Choraste? Conta.» vai para a Google Sheet «Chora Bebé · mensagens» do Diogo (uma linha por mensagem;
+   a folha também lhe manda um email de aviso). URL_MENSAGENS é o /exec da aplicação web do Apps Script;
+   o código dessa folha está em ferramentas/mensagens-apps-script.gs.
+   Sem URL, no site a sério a caixa fica fechada («abre muito em breve») e não finge que enviou;
    no protótipo (que tem o painel #lado) deixa ver o fim, sem enviar nada. */
-const CHAVE_MENSAGENS = '5da16551-f64d-4868-9b21-e7b023990cd3';
-const EMAIL = '';
-const CAIXA_FECHADA = !CHAVE_MENSAGENS && !EMAIL && !document.getElementById('lado');
+const URL_MENSAGENS = 'https://script.google.com/macros/s/AKfycbx9dQGZqzuAJd6rs0Z6QqJuPMBI3H0JsJQLw800nbsgPoEqac0ij_evk45df7JjDfUi-g/exec';
+const CAIXA_FECHADA = !URL_MENSAGENS && !document.getElementById('lado');
 const CAIXA_NOTA = 'A caixa de mensagens abre muito em breve.';
 
 const PAGINAS = {
@@ -65,14 +64,14 @@ function ligarGarrafas() {
   const faixa = $('#va-faixa', R), pontos = $$('.slider-pontos i', R);
   G = criarGarrafa($('#va-g3', R), {
     m: MOLHOS[0],
-    aoPino: (id) => { const [html, rotulo] = FOLHAS[id](MOLHOS[atual]); abrirFolha(html, { rotulo }); }
+    aoPino: (id) => { const [html, rotulo] = FOLHAS[id](MOLHOS[atual]); conta('balão', { garrafa: MOLHOS[atual].nome, balão: rotulo }); abrirFolha(html, { rotulo }); }
   });
   const marcar = (i) => {
     const dir = dirForcada || Math.sign(i - atual) || 1, muda = i !== atual;
     dirForcada = 0;
     atual = i;
     pontos.forEach((p, k) => p.classList.toggle('feito', k === i));
-    if (muda) { G.mudar(MOLHOS[i], dir); $$('[data-pino]', R).forEach((b) => b.classList.remove('visto')); }
+    if (muda) { conta('garrafa', { garrafa: MOLHOS[i].nome }); G.mudar(MOLHOS[i], dir); $$('[data-pino]', R).forEach((b) => b.classList.remove('visto')); }
   };
   // carrossel sem fim: da última volta à primeira (e ao contrário), sempre no sentido da seta
   const ir = (i, passo) => {
@@ -147,38 +146,32 @@ function irPara(id) {
 }
 
 const CHORO_N = ['Nada', 'Um bocadinho', 'Quase', 'Chorei', 'Deitei fogo'];
-const recadoTexto = ({ nome, msg, provas }) =>
-  [`De: ${nome || '(sem nome)'}`, ...provas.map((p) => `${p.molho.nome}: ${CHORO_N[p.choro]}`), '', msg || '(sem mensagem)'].join('\n');
-// devolve '' quando a mensagem seguiu (e abre a janela «Recebido!»), ou o texto do erro para mostrar no formulário
+// devolve '' quando a mensagem seguiu (e abre a janela «Recebido!»), ou o texto do erro para mostrar no formulário.
+// Vai como text/plain para o browser não fazer o pedido prévio (CORS), que o Apps Script não aceita.
 async function enviarRecado(r) {
-  const assunto = `Chora Bebé: mensagem de ${r.nome || 'alguém'}`;
-  if (CHAVE_MENSAGENS) {
-    try {
-      const resp = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: CHAVE_MENSAGENS, subject: assunto, from_name: 'Site Chora Bebé',
-          name: r.nome || '(sem nome)', message: recadoTexto(r), botcheck: r.bot ? true : ''
-        })
-      });
-      const j = await resp.json().catch(() => ({}));
-      if (!resp.ok || j.success === false) throw new Error(j.message || resp.status);
-      abrirRecebido(r, '');
-      return '';
-    } catch (e) { if (!EMAIL) return 'Não deu para enviar agora. Tenta outra vez daqui a pouco.'; }
-  }
-  if (EMAIL) {
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(recadoTexto(r))}`;
-    abrirRecebido(r, 'Abrimos o teu email com a mensagem já escrita. Só falta carregar em enviar.');
-    return '';
-  }
-  abrirRecebido(r);
+  if (!URL_MENSAGENS) { abrirRecebido(r); return ''; }
+  const provas = {};
+  r.provas.forEach((p) => { provas[p.molho.nome] = CHORO_N[p.choro]; });
+  try {
+    const resp = await fetch(URL_MENSAGENS, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        nome: r.nome, mensagem: r.msg, provas, botcheck: r.bot ? 1 : '',
+        ecra: `${screen.width}x${screen.height}`, lingua: navigator.language
+      })
+    });
+    const j = await resp.json().catch(() => ({}));
+    if (!resp.ok || !j.success) throw new Error(j.message || resp.status);
+  } catch (e) { return 'Não deu para enviar agora. Tenta outra vez daqui a pouco.'; }
+  conta('mensagem enviada', { garrafas: r.provas.length, nome: r.nome ? 'sim' : 'não' });
+  abrirRecebido(r, '');
   return '';
 }
 
 function abrirPagina(id) {
   const p = $('#va-' + id, R), casa = $('#va-casa', R);
   p.hidden = false;
+  conta('página', { página: id });
   void p.offsetWidth;
   p.classList.add('dentro');
   casa.classList.add('atras');
