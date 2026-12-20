@@ -1,0 +1,115 @@
+/* «Choraste?»: uma pergunta de cada vez (escolhida a 20/12/2026, a «d» do artefacto de opções).
+   garrafa → quanto choraste → provaste mais alguma? → nome (se quiseres) e mensagem.
+   Entrega { nome, msg, provas: [{ molho, choro }] } a quem envia (enviarRecado em va.js).
+   O nome não é obrigatório e vem antes da mensagem (20/12, 16:50). */
+import { $, $$, cabecaSVG, vibra, faiscas, reduzido } from './comum.js';
+import { MOLHOS } from './dados.js';
+import { CHORO } from './blocos.js';
+
+const POR_ID = Object.fromEntries(MOLHOS.map((m) => [m.id, m]));
+// as garrafas de 100 ml primeiro, depois as garrafinhas de 50 ml (20/12, 17:16)
+const GARRAFAS = [...MOLHOS].sort((a, b) => b.ml - a.ml);
+const ART = (m) => (m.id === 'bagaco' ? 'a' : 'o');
+const mensagemHTML = () => `<div class="conta-passo">
+    <label class="campo"><span class="campo-rotulo">O teu nome <i>se quiseres</i></span>
+      <input name="nome" autocomplete="given-name" maxlength="80" placeholder="Como te chamas?"></label>
+    <label class="campo"><span class="campo-rotulo">Com que comida? Como foi?</span>
+      <textarea name="mensagem" rows="3" maxlength="2000" placeholder="Pus no caldo verde e ainda estou a chorar…"></textarea></label>
+    <div class="conta-fim"><p class="conta-estado" role="status"></p><button class="botao botao-vermelho" type="submit">Enviar</button></div>
+  </div>`;
+const pulsa = (el) => { el.classList.remove('pula'); void el.offsetWidth; el.classList.add('pula'); };
+function avisador(form) {
+  const estado = $('.conta-estado', form);
+  return (t, el) => {
+    estado.textContent = t; pulsa(estado);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView?.({ block: 'center', behavior: reduzido ? 'auto' : 'smooth' });
+  };
+}
+// fim comum: valida o nome, faíscas no botão, entrega e limpa
+function entregar(form, provas, aoEnviar, avisar) {
+  const msg = form.mensagem.value.trim(), nome = form.nome.value.trim();
+  if (!provas.length && !msg) return avisar('Escolhe uma garrafa ou escreve qualquer coisa.'), false;
+  $('.conta-estado', form).textContent = '';
+  const b = $('button[type="submit"]', form).getBoundingClientRect();
+  faiscas(b.left + b.width / 2, b.top, 12);
+  aoEnviar({ nome, msg, provas: provas.map(([id, choro]) => ({ molho: POR_ID[id], choro })) });
+  form.reset();
+  return true;
+}
+const escolherCara = (grupo, f) => {
+  $$('[data-choro]', grupo).forEach((b) => b.setAttribute('aria-pressed', String(b === f)));
+  vibra(10);
+  return +f.dataset.choro;
+};
+
+/* ---------------- d · uma pergunta de cada vez ---------------- */
+/* fechada: texto a mostrar quando ainda não há para onde enviar (o botão fica desligado, como no site antigo) */
+export function montarConta(caixa, aoEnviar, fechada = '') {
+  const nomeBotao = (m) => `<button type="button" class="cd-nome${m.ml === 50 ? ' g50' : ''}" data-molho="${m.id}"><b>${m.nome}</b><small>${m.ml} ml</small></button>`;
+  caixa.innerHTML = `<div class="cd">
+    <ul class="cd-feitas" aria-label="Já disseste"></ul>
+    <section class="cd-passo" data-p="garrafa"><h3 class="cd-q">Que garrafa provaste?</h3>
+      <div class="cd-nomes">${GARRAFAS.map(nomeBotao).join('')}</div>
+      <button type="button" class="cd-salta">Ainda não provei, só quero dizer olá</button></section>
+    <section class="cd-passo" data-p="choro" hidden><h3 class="cd-q">Quanto choraste com <span class="cd-qual"></span>?</h3>
+      <div class="cd-caras">${CHORO.map((x, i) => `<button type="button" data-choro="${i}" aria-pressed="false">${cabecaSVG(x.c)}<b>${x.n}</b></button>`).join('')}</div>
+      <button type="button" class="cd-salta" data-ir-p="garrafa">← era outra garrafa</button></section>
+    <section class="cd-passo" data-p="mais" hidden><h3 class="cd-q">Provaste mais alguma?</h3>
+      <div class="cd-nomes cd-restantes"></div>
+      <button type="button" class="botao botao-creme cd-nao">Não, era só esta</button></section>
+    <form class="cd-passo conta" data-p="msg" novalidate hidden><h3 class="cd-q">Conta-nos como foi</h3>
+      ${mensagemHTML()}
+      <button type="button" class="cd-salta" data-volta data-ir-p="mais">← juntar outra garrafa</button></form>
+  </div>`;
+  const cd = $('.cd', caixa), form = $('form', cd), feitas = $('.cd-feitas', cd), avisar = avisador(form);
+  const provas = new Map();
+  let atual = null;
+  const ir = (p) => {
+    $$('.cd-passo', cd).forEach((s) => {
+      const v = s.dataset.p === p;
+      if (v && s.hidden) { s.hidden = false; s.classList.remove('entra'); void s.offsetWidth; s.classList.add('entra'); }
+      else if (!v) s.hidden = true;
+    });
+    if (p === 'mais') {
+      const resto = GARRAFAS.filter((m) => !provas.has(m.id));
+      if (!resto.length) return ir('msg');
+      $('.cd-restantes', cd).innerHTML = resto.map(nomeBotao).join('');
+    }
+    const volta = $('.cd-salta[data-volta]', cd);
+    volta.hidden = provas.size >= MOLHOS.length;
+    volta.dataset.irP = provas.size ? 'mais' : 'garrafa';
+    volta.textContent = provas.size ? '← juntar outra garrafa' : '← escolher uma garrafa';
+  };
+  const desenharFeitas = () => {
+    feitas.innerHTML = [...provas].map(([id, c]) => `<li><span class="cd-mini">${cabecaSVG(CHORO[c].c)}</span><b>${POR_ID[id].nome}</b> ${CHORO[c].n}
+      <button type="button" class="cd-tira" data-tira="${id}" aria-label="Tirar ${POR_ID[id].nome}">×</button></li>`).join('');
+  };
+  cd.addEventListener('click', (e) => {
+    const nb = e.target.closest('.cd-nome');
+    if (nb) {
+      atual = nb.dataset.molho; const m = POR_ID[atual];
+      $('.cd-qual', cd).textContent = `${ART(m)} ${m.nome}`;
+      $$('[data-choro]', cd).forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      vibra(6); return ir('choro');
+    }
+    const f = e.target.closest('[data-choro]');
+    if (f && atual) {
+      provas.set(atual, escolherCara(cd, f)); desenharFeitas();
+      setTimeout(() => ir('mais'), reduzido ? 0 : 280);
+      return;
+    }
+    const t = e.target.closest('[data-tira]');
+    if (t) { provas.delete(t.dataset.tira); desenharFeitas(); if (!$('[data-p="msg"]', cd).hidden || !$('[data-p="mais"]', cd).hidden) ir(provas.size ? 'mais' : 'garrafa'); return; }
+    if (e.target.closest('.cd-nao')) return ir('msg');
+    const s = e.target.closest('.cd-salta');
+    if (s) return ir(s.dataset.irP || (provas.size ? 'mais' : 'msg'));
+  });
+  form.nome.addEventListener('input', () => form.nome.removeAttribute('aria-invalid'));
+  if (fechada) { $('button[type="submit"]', form).disabled = true; $('.conta-estado', form).textContent = fechada; }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (fechada) return;
+    if (entregar(form, [...provas], aoEnviar, avisar)) { provas.clear(); desenharFeitas(); ir('garrafa'); }
+  });
+}

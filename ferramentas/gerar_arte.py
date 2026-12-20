@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera assets/js/arte.js a partir dos dados do construtor da cara (data3.json).
+"""Gera js/arte-dados.js a partir dos dados do construtor da cara (data3.json).
 
 Uso: python3 ferramentas/gerar_arte.py <caminho/para/data3.json>
 
@@ -24,6 +24,6 @@ for cat in ('eyes', 'nose', 'mouth', 'extra', 'cheek'):
 
 js = '/* Gerado por ferramentas/gerar_arte.py. Desenhos originais do Chora Bebé, vetorizados. Não editar à mão. */\n'
 js += 'export const ARTE = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
-dst = pathlib.Path(__file__).resolve().parent.parent / 'assets' / 'js' / 'arte-dados.js'
+dst = pathlib.Path(__file__).resolve().parent.parent / 'js' / 'arte-dados.js'
 dst.write_text(js)
 print(dst, len(js))

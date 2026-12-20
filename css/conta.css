@@ -1,0 +1,107 @@
+/* «Choraste? Conta.» (20/12): 1 que garrafa · 2 quanto choraste com cada uma · conta-nos, com o nome obrigatório.
+   Perguntas em Freckle Face (como os títulos), texto, rótulos e número do passo em Bricolage. */
+#va-conta .va-corpo { margin: 0 -12px; padding: 8px 12px 12px; }
+.conta { gap: 22px; }
+.conta-passo { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.conta-q { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 25px/1 var(--mao); }
+.conta-n {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding-top: 2px; border-radius: 11px 14px 10px 13px;
+  background: var(--rosa); color: var(--tinta); font: 800 16px/1 var(--texto); transform: rotate(-6deg);
+}
+.conta-ajuda { margin: -4px 0 0; font-size: 14.5px; line-height: 1.35; color: rgba(248, 244, 234, .66); }
+
+/* 1 · as garrafas: cartões creme, escolhe uma ou mais */
+.conta-garrafas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cg {
+  position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; padding: 10px 4px 9px; border: 3px solid transparent;
+  border-radius: 16px 20px 14px 18px / 20px 14px 18px 16px; background: var(--creme); color: var(--tinta); cursor: pointer; touch-action: manipulation;
+  transition: transform .3s var(--mola), background-color .2s, border-color .2s;
+}
+.cg:nth-child(even) { --rb: 1.5deg; }
+.cg:nth-child(odd) { --rb: -1.5deg; }
+.cg-g { display: block; height: 80px; margin-bottom: 5px; }
+.cg-g .garrafa { width: auto; height: 100%; transition: transform .35s var(--mola); }
+.cg.g50 .cg-g { height: 66px; }
+.cg small { font: 600 11.5px/1 var(--texto); color: var(--cinza); letter-spacing: .02em; }
+.cg b { font: 400 15px/1.02 var(--mao); text-align: center; min-height: 2.04em; display: grid; place-items: center; }
+.cg-visto {
+  position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--vermelho-forte); color: var(--creme); box-shadow: 0 0 0 3px var(--tinta); transform: scale(0); transition: transform .3s var(--mola);
+}
+.cg-visto svg { width: 16px; height: 16px; }
+.cg[aria-pressed="true"] { background: var(--rosa); border-color: var(--vermelho-forte); transform: rotate(var(--rb)) translateY(-3px); }
+.cg[aria-pressed="true"] .cg-visto { transform: scale(1); }
+.cg[aria-pressed="true"] .cg-g .garrafa { transform: rotate(calc(var(--rb) * -4)); }
+.cg[aria-pressed="true"] small { color: rgba(30, 30, 30, .7); }
+.cg:active { transform: scale(.94); }
+
+/* 2 · quanto choraste, uma linha por garrafa escolhida */
+.conta-choros { gap: 8px; }
+.conta .cl { min-width: 0; margin: 0; padding: 10px 10px 12px; border: 0; border-radius: 18px 22px 16px 20px / 22px 16px 20px 18px; background: rgba(248, 244, 234, .08); }
+.cl-cab { float: left; width: 100%; display: flex; align-items: center; gap: 9px; padding: 0; margin: 0 0 8px; }
+.cl-cab + * { clear: both; }
+.cl-g { flex: none; display: grid; place-items: end center; width: 34px; height: 34px; padding-bottom: 3px; border-radius: 50%; background: var(--creme); }
+.cl-g .garrafa { width: auto; height: 26px; }
+.cl.g50 .cl-g .garrafa { height: 21px; }
+.cl-cab b { font: 700 16px/1.1 var(--texto); color: var(--creme); }
+.cl-nivel { margin-left: auto; font: 400 17px/1 var(--mao); font-style: normal; color: rgba(248, 244, 234, .42); white-space: nowrap; }
+.cl-nivel.tem { color: var(--rosa); }
+.pula { animation: pula .45s var(--mola); }
+@keyframes pula { 30% { transform: scale(1.18) rotate(-4deg); } }
+.cl.entra { animation: cl-entra .45s var(--suave) both; }
+@keyframes cl-entra { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.cl .caras { gap: 5px; }
+.escuro .cl .caras button { padding: 4px; border-width: 2.5px; border-radius: 14px; }
+
+/* 3 · conta-nos */
+.campo-rotulo { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px 2px; font: 600 14.5px/1.2 var(--texto); color: rgba(248, 244, 234, .88); }
+.campo-rotulo i { font: 400 14px/1 var(--mao); font-style: normal; color: var(--rosa); }
+.campo input[aria-invalid="true"] { box-shadow: 0 0 0 3px var(--vermelho); }
+.conta-fim { margin-top: 4px; }
+.conta-estado { font: 17px/1.15 var(--mao); }
+.conta-estado.pula { animation: abana .4s; }
+@keyframes abana { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* janela de «recebido»: uma linha por garrafa */
+.recebido-lista { list-style: none; display: grid; gap: 6px; max-width: 290px; margin: 4px auto 14px; padding: 0; text-align: left; }
+.recebido-lista li { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 16px; background: rgba(30, 30, 30, .07); }
+.rl-cara { flex: none; width: 44px; height: 44px; padding: 5px; border-radius: 50%; background: var(--tinta); overflow: visible; }
+.recebido-lista span { display: grid; gap: 2px; font: 400 17px/1 var(--mao); color: var(--vermelho-forte); }
+.recebido-lista b { font: 700 15px/1.1 var(--texto); color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .cl.entra, .pula, .conta-estado.pula { animation: none; } }
+
+/* ================================================================
+   «Choraste?»: uma pergunta de cada vez (escolhida a 20/12; js/conta-passos.js)
+================================================================ */
+.cd { display: grid; gap: 14px; padding-top: 4px; }
+.cd-passo { display: grid; gap: 12px; }
+.cd-passo.entra { animation: entra-lado .35s var(--suave) both; }
+@keyframes entra-lado { from { opacity: 0; transform: translateX(24px); } }
+.cd-q { margin: 0; font: 400 clamp(30px, 8.6vw, 34px)/1.02 var(--mao); }   /* 20/12 (18:01): a pergunta é o título principal da página */
+.cd-nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cd-nome {
+  display: grid; gap: 4px; align-content: center; justify-items: start; min-height: 74px; padding: 10px 14px; border: 0;
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px; background: var(--creme); color: var(--tinta); text-align: left; cursor: pointer;
+  transform: rotate(var(--rb, -1deg)); transition: transform .25s var(--mola);
+}
+.cd-nome:nth-child(2n) { --rb: 1deg; }
+.cd-nome b { font: 400 22px/1 var(--mao); }
+.cd-nome small { font: 600 12.5px/1 var(--texto); color: var(--cinza); }
+.cd-nome:active { transform: scale(.95); }
+.cd-caras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cd-caras button { display: grid; gap: 6px; justify-items: center; padding: 6px 2px 8px; border: 2.5px solid rgba(248, 244, 234, .25); border-radius: 16px; background: none; color: var(--creme); cursor: pointer; transition: transform .25s var(--mola), border-color .2s; }
+.cd-caras svg { width: 100%; aspect-ratio: 1; overflow: visible; }
+.cd-caras b { font: 600 11.5px/1.1 var(--texto); text-align: center; }
+.cd-caras [aria-pressed="true"] { border-color: var(--creme); background: rgba(248, 244, 234, .12); transform: scale(1.06) rotate(-3deg); }
+.cd-salta { justify-self: start; padding: 6px 2px; border: 0; background: none; color: rgba(248, 244, 234, .7); font: 600 14.5px/1.2 var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cd-salta[hidden] { display: none; }
+.cd-nao { justify-self: start; }
+.cd-feitas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cd-feitas:empty { display: none; }
+.cd-feitas li { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 6px; border-radius: 12px; background: rgba(248, 244, 234, .12); font: 500 13.5px/1 var(--texto); }
+.cd-feitas b { font-weight: 750; }
+.cd-mini { width: 24px; height: 24px; }
+.cd-mini svg { width: 100%; height: 100%; }
+.cd-tira { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--creme); font: 700 18px/1 var(--texto); cursor: pointer; }
+.cd form.conta { gap: 12px; }
+

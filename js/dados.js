@@ -4,9 +4,10 @@
 export const MOLHOS = [
   {
     id: 'bagaco',
-    nome: 'Bagaço',
+    nome: 'Aguardente',
     tipo: 'Piri-piri em aguardente de bagaço',
-    rotulo: 'BAGAÇO',
+    rotulo: 'AGUARDENTE',
+    img: 'aguardente',
     forca: 3,
     ml: 50,
     liquido: '#ef9f2c',
@@ -30,6 +31,7 @@ export const MOLHOS = [
     nome: 'Rum',
     tipo: 'Piri-piri em rum especiado',
     rotulo: 'RUM',
+    img: 'rum',
     forca: 3,
     ml: 50,
     liquido: '#c45a1c',
@@ -49,9 +51,10 @@ export const MOLHOS = [
   },
   {
     id: 'azeite-leve',
-    nome: 'Azeite leve',
-    tipo: 'Piri-piri em azeite, versão leve',
-    rotulo: 'AZEITE',
+    nome: 'Azeite fraco',
+    tipo: 'Piri-piri em azeite, versão fraca',
+    rotulo: 'AZEITE FRACO',
+    img: 'azeite-fraco',
     forca: 1,
     ml: 100,
     liquido: '#d8b93a',
@@ -74,7 +77,8 @@ export const MOLHOS = [
     id: 'azeite-forte',
     nome: 'Azeite forte',
     tipo: 'Piri-piri em azeite, versão forte',
-    rotulo: 'AZEITE',
+    rotulo: 'AZEITE FORTE',
+    img: 'azeite-forte',
     forca: 2,
     ml: 100,
     liquido: '#cf8f22',
@@ -99,7 +103,7 @@ export const molho = (id) => MOLHOS.find((m) => m.id === id);
 
 /* Caras do bebé grande do início (toca para trocar). A primeira é a do rótulo. */
 export const CARAS_INICIO = [
-  { eyes: 'oculos_quad', nose: 'ponto', mouth: 'rir', extra: ['coracao_esq'] },
+  { eyes: 'oculos_quad', nose: 'ponto', mouth: 'lingua', extra: [] },
   { eyes: 'choro', nose: 'm_ranho', mouth: 'aberta', extra: ['drops'] },
   { eyes: 'm_panico', nose: 'ponto', mouth: 'm_fogo', extra: ['m_chamas'] },
   { eyes: 'm_coracao', nose: 'ponto', mouth: 'coracao', extra: ['m_coracoes'] },

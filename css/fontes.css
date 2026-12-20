@@ -1,0 +1,5 @@
+/* As três letras do site, servidas daqui (licença SIL Open Font):
+   Lilita One (títulos), Bricolage Grotesque (texto, variável) e Freckle Face (pormenores escritos à mão). */
+@font-face { font-family: 'Lilita One'; src: url('../assets/fonts/lilita-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Freckle Face'; src: url('../assets/fonts/freckle-face.woff2') format('woff2'); font-weight: 400; font-display: swap; }

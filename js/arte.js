@@ -1,12 +1,13 @@
 /* Desenho do Chora Bebé a partir dos traçados originais (arte-dados.js).
    Tudo devolve texto SVG, para meter dentro de um <svg> ou de um <g>. */
 import { ARTE } from './arte-dados.js';
+import { PECAS } from './carinhas.js';
 
 export const COR = {
   tinta: '#1e1e1e', creme: '#f8f4ea', branco: '#ffffff',
   red: '#c22e2e', pink: '#d5507a', blush: '#f59aa2', tongue: '#e0708f',
   blue: '#8fcbe8', pale: '#cfeaf6', orange: '#f08a2c', yellow: '#ffd23f',
-  green: '#3fb33f', brown: '#b8714f', chiliR: '#d94d55', chiliR2: '#b73b42'
+  green: '#3fb33f', brown: '#b8714f', beige: '#eac39a', chiliR: '#d94d55', chiliR2: '#b73b42'
 };
 
 const BASE = { ink: COR.tinta, light: COR.creme, color: true, tufo: null };
@@ -32,26 +33,39 @@ const wrap = (t, g) => (t ? `<g transform="${t}">${g}</g>` : g);
 const inM = (g) => `<g transform="${ARTE.M}">${g}</g>`;
 const inML = (g) => `<g transform="${ARTE.label.ML}">${g}</g>`;
 
-/* Uma peça da cara: cat = eyes | nose | mouth | cheek | extra */
+/* Uma peça da cara: cat = eyes | gls | nose | mouth | cheek | extra | acc.
+   Primeiro as peças da página das carinhas (carinhas.js), depois as do construtor (arte-dados.js). */
 export function peca(cat, key, o = {}) {
   o = op(o);
-  const it = key && ARTE[cat][key];
+  if (!key) return '';
+  const n = PECAS[cat] && PECAS[cat][key];
+  if (n) {
+    if (cat === 'cheek') return (o.cside === 'right' ? '' : lay(n[0], o)) + lay(n[1] || [], o);
+    return lay(cat === 'gls' || cat === 'acc' ? n[0] : n, o);
+  }
+  const it = ARTE[cat] && ARTE[cat][key];
   if (!it) return '';
   if (cat === 'cheek') return lay(it[0], o) + lay(it[1] || [], o);
   return lay(it[0], o);
 }
+const extrasDe = (c) => c.ex || c.extra || [];
+const acessorios = (c, grupo) => (c.acc || []).filter((k) => PECAS.acc[k] && PECAS.acc[k][1] === grupo);
+/* gorro de Natal, coroa e chapéu de festa ficam no lugar do tufo */
+export const semTufo = (c) => !!c && (c.acc || []).some((k) => PECAS.acc[k] && PECAS.acc[k][2]);
 
-/* Cara: { eyes, nose, mouth, cheek, extra: [] } */
+/* Cara: { eyes, gls, nose, mouth, cheek, cside, acc: [], ex: [] } (o formato antigo usa extra: []) */
 export function cara(c, o = {}) {
-  o = op(o);
-  const g = peca('cheek', c.cheek, o) + peca('mouth', c.mouth, o) + peca('eyes', c.eyes, o) +
-    peca('nose', c.nose, o) + (c.extra || []).map((k) => peca('extra', k, o)).join('');
+  o = op({ cside: c.cside, ...o });
+  const tapa = c.gls && PECAS.gls[c.gls] && PECAS.gls[c.gls][1];
+  const g = peca('cheek', c.cheek, o) + peca('mouth', c.mouth, o) + (tapa ? '' : peca('eyes', c.eyes, o)) +
+    peca('nose', c.nose, o) + peca('gls', c.gls, o) + extrasDe(c).map((k) => peca('extra', k, o)).join('') +
+    acessorios(c, 'cara').map((k) => peca('acc', k, o)).join('') + acessorios(c, 'cabeca').map((k) => peca('acc', k, o)).join('');
   return inM(g);
 }
 
 export function cabeca(o = {}) {
   o = op(o);
-  return inM(P(ARTE.base.head, o.light) + P(ARTE.base.tuft, o.tufo || o.light));
+  return inM(P(ARTE.base.head, o.light) + (o.semTufo ? '' : P(ARTE.base.tuft, o.tufo || o.light)));
 }
 
 export function chama(o = {}) {
