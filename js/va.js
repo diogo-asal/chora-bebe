@@ -30,7 +30,7 @@ const garrafasHTML = () => `<div class="va-g3" id="va-g3"></div>
    Sem chave mas com EMAIL, abre o email de quem escreve com a mensagem já escrita.
    Sem nenhum dos dois, no site a sério a caixa fica fechada («abre muito em breve») e não finge que enviou;
    no protótipo (que tem o painel #lado) deixa ver o fim, sem enviar nada. */
-const CHAVE_MENSAGENS = '';
+const CHAVE_MENSAGENS = '5da16551-f64d-4868-9b21-e7b023990cd3';
 const EMAIL = '';
 const CAIXA_FECHADA = !CHAVE_MENSAGENS && !EMAIL && !document.getElementById('lado');
 const CAIXA_NOTA = 'A caixa de mensagens abre muito em breve.';
