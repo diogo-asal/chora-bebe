@@ -36,6 +36,33 @@ export const MOMENTOS = [
   { id: 'furar', f: '39974', q: 'dez', t: 'Uma a uma', leg: 'furadas com um palito', foco: '55% 45%',
     d: 'Depois furei-as uma a uma com um palito, para o azeite entrar lá dentro.' }
 ];
+/* 23/12 (pedido dele ao telefone): a história em 7 ecrãs, com o texto dele. Cada ecrã tem título (t), data (q), texto (d)
+   e uma ou mais fotos: a primeira em grande, as outras pequenas por cima (tocar numa pequena troca-a com a grande).
+   prov: true = foto antiga a fazer de conta, à espera da dele. postit = papelinho colado no canto (f = foto, ou só o texto).
+   leque = as garrafas 3D no lugar da foto (até chegar a da caixa). ir = botão «Qual é a tua?» por baixo do texto. */
+export const HISTORIA = [
+  { id: 'comeco', t: 'Onde tudo começou', q: '2023', postit: { f: 'avo', foco: '50% 40%', txt: 'avó Idalina' },
+    fotos: [{ f: '37678', foco: '50% 62%', prov: true }],
+    d: 'Em 2023, a avó Idalina deu-nos uma planta de malagueta piri-piri, vinda do quintal dela.' },
+  { id: 'novo', t: 'Um novo começo', q: '2026',
+    fotos: [{ f: '37677', foco: '35% 45%', prov: true }],
+    d: 'No segundo verão cresceu o dobro. No terceiro, apesar de tudo, a planta morreu. Semanas depois de a tirarmos da terra, começaram a nascer várias plantinhas novas, que cresceram o triplo da original.' },
+  { id: 'colheita', t: 'A colheita', q: '5 nov 2026',
+    fotos: [{ f: '38054', foco: '50% 40%' }, { f: '38099', foco: '50% 50%' }],
+    d: 'Com tantas plantas, a colheita foi tão farta que deu para encher os nossos primeiros frascos-mãe.' },
+  { id: 'fase1', t: 'Primeira fase', q: '7 nov 2026',
+    fotos: [{ f: '38135', foco: '40% 50%' }, { f: '38138', foco: '50% 55%' }, { f: '38136', foco: '50% 50%' }],   // 23/12 11:11: grande = a mesa com o rum (pedido dele)
+    d: 'As malaguetas foram para os frascos-mãe, onde ficaram a apurar o sabor com calma.' },
+  { id: 'fase2', t: 'Segunda fase', q: '24 nov 2026',
+    fotos: [{ f: '38685', foco: '55% 45%' }, { f: '39975', foco: '55% 50%' }, { f: '39974', foco: '55% 45%' }],
+    d: 'Terminámos a primeira fase e começámos a segunda: voltámos a encher os frascos-mãe de rum e de aguardente sobre as mesmas malaguetas. No mesmo dia, começámos o azeite: tostámos as malaguetas no forno e furámo-las uma a uma com um palito.' },
+  { id: 'engarrafar', t: 'Engarrafamento', q: '21 dez 2026',
+    fotos: [{ f: '40215', foco: '50% 40%' }],
+    d: 'Por fim, engarrafámos tudo. Quatro receitas diferentes, cada uma com o seu rótulo.' },   // 23/12 11:12: sem caixa nem t-shirts (nem todos as recebem)
+  { id: 'festas', t: 'Boas festas', q: 'dez 2026', ir: true,
+    fotos: [{ f: '40245', foco: '50% 74%' }],
+    d: 'Boas festas! No próximo Natal, seremos três.' }
+];
 export const FIM = { id: 'mesa', q: '25 dez', t: 'A tua mesa', d: 'Rótulo, laço e cá está. Agora é contigo.' };
 
 /* «Autocolantes»: uma folha por passo, com o recorte da foto */

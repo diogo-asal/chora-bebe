@@ -1,11 +1,13 @@
 /* Versão A · Um ecrã só.
    Padrão: os sítios entram de lado (e voltam), as coisas sobem de baixo numa janela. Nunca há scroll. */
 import { logoAnimado } from './logo-animado.js';
-import { $, $$, ICONE, BOLINHAS_TOSCAS, garrafaSVG, picaTexto, useSVG, faiscas, vibra, empurrar, voltar, limparPilha, abrirFolha, reduzido, conta } from './comum.js';
+import { $, $$, ICONE, BOLINHAS_TOSCAS, garrafaSVG, picaTexto, forcaHTML, useSVG, faiscas, vibra, empurrar, voltar, limparPilha, abrirFolha, reduzido, conta } from './comum.js';
 import { criarGarrafa } from './garrafa3d.js';
 import { MOLHOS } from './dados.js';
+// 23/12 (pedido dele): na página «Qual é a tua?» os azeites vêm primeiro, depois as de 50 ml
+const GARRAFAS = ['azeite-leve', 'azeite-forte', 'bagaco', 'rum'].map((id) => MOLHOS.find((m) => m.id === id));
 import { REGRAS } from './conteudo.js';
-import { blocoUsa, blocoComidas, blocoLeva, blocoDura, abrirRecebido } from './blocos.js';
+import { blocoUsa, blocoQuantidade, blocoSaborLeva, blocoComidas, blocoLeva, blocoDura, abrirRecebido, CHORO, FASES } from './blocos.js';
 import { montarConta } from './conta-passos.js';
 import { montarHistoria, MODOS } from './historias.js';
 
@@ -19,17 +21,16 @@ const SETA = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 
 const garrafasHTML = () => `<div class="va-g3" id="va-g3"></div>
   <div class="slider" role="group" aria-roledescription="carrossel" aria-label="As quatro garrafas">
     <button class="slider-seta" type="button" data-passo="-1" aria-label="Garrafa anterior">${SETA(-1)}</button>
-    <div class="slider-faixa" id="va-faixa" tabindex="0" aria-live="polite">${MOLHOS.map((m, i) =>
-      `<div class="slide" data-m="${m.id}" aria-label="${i + 1} de ${MOLHOS.length}: ${m.nome}"><b>${m.nome}</b><small>${m.ml} ml · ${picaTexto(m.forca)}</small></div>`).join('')}</div>
+    <div class="slider-faixa" id="va-faixa" tabindex="0" aria-live="polite">${GARRAFAS.map((m, i) =>
+      `<div class="slide" data-m="${m.id}" aria-label="${i + 1} de ${GARRAFAS.length}: ${m.nome}"><b>${m.nome}</b>${forcaHTML(m.forca, 'slide-forca')}<small>${m.ml} ml · ${picaTexto(m.forca)}</small></div>`).join('')}</div>
     <button class="slider-seta" type="button" data-passo="1" aria-label="Garrafa seguinte">${SETA(1)}</button>
   </div>
-  <div class="slider-pontos" aria-hidden="true">${MOLHOS.map(() => '<i></i>').join('')}</div>`;
+  <div class="slider-pontos" aria-hidden="true">${GARRAFAS.map(() => '<i></i>').join('')}</div>`;
 
-/* «Choraste? Conta.» vai para a Google Sheet «Chora Bebé · mensagens» do Diogo (uma linha por mensagem;
-   a folha também lhe manda um email de aviso). URL_MENSAGENS é o /exec da aplicação web do Apps Script;
-   o código dessa folha está em ferramentas/mensagens-apps-script.gs.
-   Sem URL, no site a sério a caixa fica fechada («abre muito em breve») e não finge que enviou;
-   no protótipo (que tem o painel #lado) deixa ver o fim, sem enviar nada. */
+/* «Choraste? Conta.» vai para a Google Sheet dele («Chora Bebé · mensagens»), uma linha por mensagem.
+   URL_MENSAGENS é o endereço /exec da app web do Apps Script (código em ferramentas/mensagens-apps-script.gs).
+   Envia em text/plain para o browser não fazer o pedido de licença (CORS) que o Apps Script não sabe responder.
+   Sem URL, no site a sério a caixa fica fechada («abre muito em breve») e não finge que enviou. */
 const URL_MENSAGENS = 'https://script.google.com/macros/s/AKfycbx9dQGZqzuAJd6rs0Z6QqJuPMBI3H0JsJQLw800nbsgPoEqac0ij_evk45df7JjDfUi-g/exec';
 const CAIXA_FECHADA = !URL_MENSAGENS && !document.getElementById('lado');
 const CAIXA_NOTA = 'A caixa de mensagens abre muito em breve.';
@@ -39,7 +40,8 @@ const PAGINAS = {
   historia: { classe: 'pag-rosa pag-hist', kicker: 'a história', titulo: 'Da semente à garrafa', corpo: () => '<div class="hx" id="va-hist"></div>' },
   conta: {
     classe: 'pag-escura escuro', kicker: 'conta-nos', titulo: 'Conta-nos, choraste?',
-    corpo: () => `<p class="va-lead">Diz que garrafa provaste, quanto choraste e conta como foi.${CAIXA_FECHADA ? ' ' + CAIXA_NOTA : ''}</p><div id="va-conta-forma"></div>`
+    // 23/12 (pedido dele): sem a frase de entrada, a pergunta de cada passo chega
+    corpo: () => `${CAIXA_FECHADA ? `<p class="va-lead">${CAIXA_NOTA}</p>` : ''}<div id="va-conta-forma"></div>`
   }
 };
 
@@ -53,29 +55,46 @@ const regrasDe = (m) => REGRAS.filter((r) => r.p === 'todas' || r.p === tipo(m))
 const aviso = (html) => `<p class="cuidado">${useSVG('cb-aviso', '0 0 32 32')}<span>${html}</span></p>`;
 const DUVIDA = REGRAS.find((r) => r.p === 'validade');
 const FOLHAS = {
-  dura: (m) => [cab(m, 'Até quando dura?') + blocoDura(m) + aviso(`<b>${DUVIDA.t}</b> ${DUVIDA.d}`), 'Até quando dura?'],
-  usa: (m) => [cab(m, 'Como se usa') + blocoUsa(m)
+  dura: (m) => [cab(m, 'Validade') + blocoDura(m) + aviso(`<b>${DUVIDA.t}</b> ${DUVIDA.d}`), 'Validade'],   // 23/12: balão e janela «Validade»; o aviso amarelo fica (pedido dele)
+  usa: (m) => [cab(m, 'Como se usa') + '<h3 class="folha-sub folha-sub-1">Quantidade</h3>' + blocoQuantidade(m)   // 23/12: a dose passou a secção
     + '<h3 class="folha-sub">Vai bem com</h3>' + blocoComidas(m)
     + `<h3 class="folha-sub">Cuidados</h3><ul class="regras-lista">${regrasDe(m).map((r) => `<li><b>${r.t}</b><span>${r.d}</span></li>`).join('')}</ul>`
     + '<button type="button" class="botao botao-vermelho folha-ir" data-ir="conta">Já provaste? Conta.</button>', 'Como se usa'],
-  leva: (m) => [cab(m, 'O que leva') + `<p class="sabor">${m.sabor}</p>` + blocoLeva(m), 'O que leva']
+  leva: (m) => [cab(m, 'O que leva') + blocoSaborLeva(m), 'O que leva']
 };
 function ligarGarrafas() {
   const faixa = $('#va-faixa', R), pontos = $$('.slider-pontos i', R);
   G = criarGarrafa($('#va-g3', R), {
-    m: MOLHOS[0],
-    aoPino: (id) => { const [html, rotulo] = FOLHAS[id](MOLHOS[atual]); conta('balão', { garrafa: MOLHOS[atual].nome, balão: rotulo }); abrirFolha(html, { rotulo }); }
+    m: GARRAFAS[0],
+    aoPino: (id) => abrirPino(id)
   });
+  /* 23/12 (pedido dele): com uma janela aberta, deslizar para o lado (ou as setas do teclado) passa à garrafa do lado
+     e abre a mesma janela. A garrafa 3D e a barra de baixo mudam logo, para estarem certas quando a janela fecha. */
+  let pinoAberto = null;
+  const abrirPino = (id, entra = 0) => {
+    pinoAberto = id;
+    const [html, rotulo] = FOLHAS[id](GARRAFAS[atual]);
+    conta('balão', { garrafa: GARRAFAS[atual].nome, balão: rotulo });
+    abrirFolha(html, { rotulo, entra, lado: aoLado, aoFechar: () => { pinoAberto = null; } });
+  };
+  const aoLado = (d) => {
+    if (!pinoAberto) return;
+    const n = GARRAFAS.length, j = (((atual + d) % n) + n) % n;
+    dirForcada = d; marcar(j);
+    faixa.scrollTo({ left: j * faixa.clientWidth, behavior: 'auto' });
+    vibra(6);
+    abrirPino(pinoAberto, d);
+  };
   const marcar = (i) => {
     const dir = dirForcada || Math.sign(i - atual) || 1, muda = i !== atual;
     dirForcada = 0;
     atual = i;
     pontos.forEach((p, k) => p.classList.toggle('feito', k === i));
-    if (muda) { conta('garrafa', { garrafa: MOLHOS[i].nome }); G.mudar(MOLHOS[i], dir); $$('[data-pino]', R).forEach((b) => b.classList.remove('visto')); }
+    if (muda) { conta('garrafa', { garrafa: GARRAFAS[i].nome }); G.mudar(GARRAFAS[i], dir); $$('[data-pino]', R).forEach((b) => b.classList.toggle('visto', b.dataset.pino === pinoAberto)); }
   };
   // carrossel sem fim: da última volta à primeira (e ao contrário), sempre no sentido da seta
   const ir = (i, passo) => {
-    const n = MOLHOS.length, j = ((i % n) + n) % n, salta = j !== i;
+    const n = GARRAFAS.length, j = ((i % n) + n) % n, salta = j !== i;
     if (salta) dirForcada = passo;
     faixa.scrollTo({ left: j * faixa.clientWidth, behavior: reduzido || salta ? 'auto' : 'smooth' });
   };
@@ -145,18 +164,20 @@ function irPara(id) {
   limparPilha(() => setTimeout(() => abrirPagina(id), vinha ? (reduzido ? 30 : 380) : 0));
 }
 
-const CHORO_N = ['Nada', 'Um bocadinho', 'Quase', 'Chorei', 'Deitei fogo'];
-// devolve '' quando a mensagem seguiu (e abre a janela «Recebido!»), ou o texto do erro para mostrar no formulário.
-// Vai como text/plain para o browser não fazer o pedido prévio (CORS), que o Apps Script não aceita.
+// devolve '' quando a mensagem seguiu (e abre a janela «Recebido!»), ou o texto do erro para mostrar no formulário
 async function enviarRecado(r) {
   if (!URL_MENSAGENS) { abrirRecebido(r); return ''; }
-  const provas = {};
-  r.provas.forEach((p) => { provas[p.molho.nome] = CHORO_N[p.choro]; });
+  // uma coluna por garrafa com o choro; na aguardente e no rum também a fase da receita (colunas «Fase …»)
+  const provas = {}, fases = {};
+  r.provas.forEach((p) => {
+    provas[p.molho.nome] = CHORO[p.choro].n;
+    if (p.fase) fases[p.molho.nome] = FASES[p.fase - 1].n;
+  });
   try {
     const resp = await fetch(URL_MENSAGENS, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        nome: r.nome, mensagem: r.msg, provas, botcheck: r.bot ? 1 : '',
+        nome: r.nome, mensagem: r.msg, provas, fases, botcheck: r.bot ? 1 : '',
         ecra: `${screen.width}x${screen.height}`, lingua: navigator.language
       })
     });
@@ -192,7 +213,13 @@ function fecharPagina(p) {
   aberta = null;
   LOGO.retomar();
   casa.inert = false;
-  setTimeout(() => { if (!p.classList.contains('dentro')) { p.hidden = true; if (p.id === 'va-garrafas') G.esconder(); } }, reduzido ? 0 : 420);
+  setTimeout(() => {
+    if (p.classList.contains('dentro')) return;
+    p.hidden = true;
+    if (p.id === 'va-garrafas') G.esconder();
+    // 23/12 (pedido dele): o «Choraste?» começa sempre do início quando se volta a abrir (garrafas, caras, nome e mensagem limpos)
+    if (p.id === 'va-conta') { montarConta($('#va-conta-forma', R), enviarRecado, CAIXA_FECHADA && CAIXA_NOTA); $('.va-corpo', p).scrollTop = 0; }
+  }, reduzido ? 0 : 420);
 }
 
 /* puxar da borda esquerda para voltar, como numa app */

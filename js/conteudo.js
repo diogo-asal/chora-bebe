@@ -4,18 +4,19 @@ import { garrafaSVG } from './comum.js';
 import { MOLHOS } from './dados.js';
 
 export const VALIDADE = [
-  { o: 'Aguardente', s: 'bagaço e rum', d: '6 meses' },
-  { o: 'Azeite', s: 'fraco e forte', d: '3 a 6 meses' }
+  { o: 'Aguardente', s: 'bagaço e rum', d: 'outono de 2027' },
+  { o: 'Azeite', s: 'fraco e forte', d: 'verão de 2027' }
 ];
-export const VALIDADE_NOTA = 'A data certa está no autocolante de trás. Guarda a garrafa no armário, bem fechada, longe da luz e do fogão.';
+export const VALIDADE_NOTA = 'Guarda a garrafa no armário, à temperatura ambiente, bem fechada, longe da luz e do fogão.';   // 23/12: o autocolante de trás só tem o QR, não tem data
 
 export const REGRAS = [
   { p: 'aguardente', t: 'Às gotas, não aos golos.', d: 'É para pingar: 2 a 5 gotas por prato chegam bem.' },
   { p: 'aguardente', t: 'Longe do lume.', d: 'A aguardente pega fogo: nunca a deites sobre brasas nem chama. No churrasco, só na marinada, de véspera.' },
   { p: 'azeite', t: 'Agita o azeite.', d: 'Agita antes de usar. Se ficar turvo no frio, é normal: passa à temperatura ambiente.' },
-  { p: 'todas', t: 'O pincel não entra na garrafa.', d: 'Para pincelar a grelha, deita primeiro numa taça. Um pincel sujo dentro da garrafa estraga o molho.' },
+  // 23/12 (pedido dele): saiu «O pincel não entra na garrafa» (no gargalo não cabe um pincel)
   { p: 'validade', t: 'Na dúvida, deita fora.', d: 'Bolor, bolhas ou cheiro estranho? Não arrisques.' },
-  { p: 'todas', t: 'Ardeu demais?', d: 'Leite, iogurte ou pão. A água quase não ajuda.' }
+  { p: 'aguardente', t: 'Ardeu demais?', d: 'Leite, iogurte ou pão. A água quase não ajuda.' },
+  { p: 'azeite', t: 'Ardeu demais?', d: 'Em princípio, não. Pode ter arranhado só um pouco a garganta.' }   // 23/12 (pedido dele)
 ];
 
 export const HISTORIA = [
@@ -28,7 +29,7 @@ export const HISTORIA = [
 ];
 
 /* ---------- desenhos (viewBox 0 0 240 170, traço grosso como o do rótulo) ---------- */
-const T = '#1e1e1e';
+const T = '#221f1f';
 const piri = (x, y, rot, s, cor = '#d94d55') =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0c4-9 14-14 24-13 3 0 4 3 1 4-9 3-15 9-19 17-2 4-7 2-6-8z" fill="${cor}" stroke="${T}" stroke-width="1.8" stroke-linejoin="round"/><path d="M23-13c2-3 5-4 8-3" stroke="#2e7d32" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
 const folha = (x, y, rot, s = 1) =>

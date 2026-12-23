@@ -3,7 +3,7 @@
    Cada maneira monta-se dentro de #va-hist e devolve { parar, retomar, desmontar }. */
 import { $, $$, reduzido, vibra, rnd } from './comum.js';
 import { MOLHOS } from './dados.js';
-import { MOMENTOS, FIM, FOLHAS, NUMEROS, FOTO, MINI, AUTO, SOLTAS } from './historia-fotos.js';
+import { MOMENTOS, FIM, FOLHAS, NUMEROS, HISTORIA, FOTO, MINI, AUTO, SOLTAS } from './historia-fotos.js';
 
 const POR_ID = Object.fromEntries([...MOMENTOS, FIM].map((m) => [m.id, m]));
 const SETA = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -341,14 +341,19 @@ function monte(el, { q = false, barra = false, escrita = false } = {}) {
    As fotos e os títulos andam juntos: desliza qualquer um dos dois, ou usa as setas.
 ================================================================ */
 function lado(el) {
-  const L = [...MOMENTOS, FIM], N = MOMENTOS.length, T = L.length;
+  // 23/12: a história nova em 7 ecrãs (HISTORIA). Cada ecrã: uma foto grande e, às vezes, fotos pequenas por cima
+  // (tocar numa pequena troca-a com a grande), um papelinho colado no canto, ou as garrafas no lugar da foto.
+  const L = HISTORIA, T = L.length;
+  const junto = (t) => t.replace(/-/g, '-\u2060');   // não parte a linha a seguir ao hífen (t-shirts, frascos-mãe)
+  const img = (x, cls = '') => `<img class="${cls}" alt="" data-src="${FOTO(x.f)}" draggable="false" style="object-position:${x.foco};background-image:url(${MINI(x.f)});background-position:${x.foco}">`;
+  const postit = (m) => !m.postit ? '' : `<span class="mfl-postit${m.postit.f ? ' com-foto' : ''}" aria-hidden="true">${m.postit.f ? img(m.postit) : ''}<i>${m.postit.txt}</i></span>`;
+  const extras = (m) => m.fotos.slice(1).map((x, k) => `<span class="mfl-x mfl-x${k + 1}" data-k="${k + 1}" role="button" aria-label="Ver esta foto em grande">${img(x)}</span>`).join('');
   el.innerHTML = `<div class="mfl">
     <div class="mfl-caixa"><div class="mfl-faixa" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da semente à garrafa">
-      ${MOMENTOS.map((m, i) => `<figure class="mfl-p" data-i="${i}" style="--r:${i % 2 ? 1.6 : -1.4}deg">
-        <img alt="${m.t}" data-src="${FOTO(m.f)}" draggable="false" style="object-position:${m.foco};background-image:url(${MINI(m.f)});background-position:${m.foco}"></figure>`).join('')}
-      <div class="mfl-p mfl-fim" data-i="${N}">${leque('mfl-leque')}${IR()}</div>
+      ${L.map((m, i) => `<figure class="mfl-p${m.leque ? ' mfl-sem-foto' : ''}" data-i="${i}" data-n="${m.fotos.length}" style="--r:${i % 2 ? 1.6 : -1.4}deg">
+        ${m.leque ? `<div class="mfl-garrafas">${leque('mfl-leque')}</div>` : img(m.fotos[0], 'mfl-g')}${extras(m)}${postit(m)}</figure>`).join('')}
     </div></div>
-    <div class="mf-txt" aria-live="polite"><p class="mf-d"></p></div>
+    <div class="mf-txt" aria-live="polite"><p class="mf-d"></p>${IR()}</div>
     <div class="slider" role="group" aria-roledescription="carrossel" aria-label="Da semente à garrafa">
       <button class="slider-seta" type="button" data-mf="-1" aria-label="Foto anterior">${SETA(-1)}</button>
       <div class="slider-faixa mfl-nomes" tabindex="0">${L.map((m, i) =>
@@ -358,17 +363,54 @@ function lado(el) {
     <div class="slider-pontos" aria-hidden="true">${'<i></i>'.repeat(T)}</div>
   </div>`;
   const fotos = $('.mfl-faixa', el), nomes = $('.mfl-nomes', el), ps = $$('.mfl-p', el), txt = $('.mf-txt', el), pontos = $$('.slider-pontos i', el);
-  const ant = $('[data-mf="-1"]', el), seg = $('[data-mf="1"]', el);
+  const ant = $('[data-mf="-1"]', el), seg = $('[data-mf="1"]', el), ir1 = $('.hx-ir', txt);
+  // 20/12 (20:14): o texto fica ao meio entre a foto e a barra de baixo. --folga = o vazio por baixo da foto, dentro da caixa
+  // (a foto está ao centro da caixa); o CSS sobe o texto metade disso, sem mexer no resto da página
+  const caixa = $('.mfl-caixa', el), mfl = $('.mfl', el), barra = $('.slider', el);
+  // 23/12: os textos têm tamanhos muito diferentes (1 a 6 linhas); o bloco fica com a altura do maior, para a foto não saltar
+  const medirTexto = () => {
+    const d = $('.mf-d', txt), agora = d.textContent, vis = ir1.hidden;
+    let h = 0;
+    L.forEach((m) => { d.textContent = junto(m.d); ir1.hidden = !m.ir; h = Math.max(h, d.offsetHeight + (m.ir ? ir1.offsetHeight + 14 : 0)); });
+    d.textContent = agora; ir1.hidden = vis;
+    mfl.style.setProperty('--txt', `${Math.ceil(h)}px`);
+    // os títulos da barra numa linha só: o que não cabe (ex. «Onde tudo começou» no iPhone SE) encolhe só o preciso
+    $$('.mfl-nomes .slide b', el).forEach((b) => {
+      b.style.fontSize = '';
+      const cabe = b.parentElement.clientWidth - 4, mede = b.scrollWidth;
+      if (mede > cabe) b.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(b).fontSize) * cabe / mede * 10) / 10}px`;
+    });
+  };
+  const medirFolga = () => {
+    mfl.style.setProperty('--folga', `${Math.max(0, (caixa.clientHeight - ps[0].offsetHeight) / 2)}px`);
+    mfl.style.setProperty('--barra', `${Math.max(0, ant.getBoundingClientRect().top - barra.getBoundingClientRect().top)}px`);   // do topo da barra ao das setas
+  };
+  let lt = 0;
+  new ResizeObserver(() => { if (txt.clientWidth !== lt) { lt = txt.clientWidth; medirTexto(); } medirFolga(); }).observe(mfl);
+  document.fonts?.ready.then(() => { medirTexto(); medirFolga(); });
   let atual = -1, alvo = null;
   const passo = () => (ps[1] ? ps[1].offsetLeft - ps[0].offsetLeft : fotos.clientWidth);
   const marcar = (i) => {
     if (i === atual) return;
     atual = i;
-    ps.forEach((p, k) => { p.classList.toggle('ativo', k === i); if (Math.abs(k - i) < 3) carregar($('img', p)); });
-    $('.mf-d', txt).textContent = L[i].d;
+    ps.forEach((p, k) => { p.classList.toggle('ativo', k === i); if (Math.abs(k - i) < 3) $$('img', p).forEach(carregar); });
+    $('.mf-d', txt).textContent = junto(L[i].d);
+    ir1.hidden = !L[i].ir;
     txt.classList.remove('entra'); void txt.offsetWidth; txt.classList.add('entra');
     pontos.forEach((p, k) => p.classList.toggle('feito', k === i));
     ant.disabled = i === 0; seg.disabled = i === T - 1;
+  };
+  // tocar numa foto pequena: troca com a grande (foto, foco e miniatura)
+  const trocar = (p, x) => {
+    const g = $('.mfl-g', p), s = $('img', x);
+    if (!g || !s) return;
+    const a = ['src', 'style'].map((k) => g.getAttribute(k)), b = ['src', 'style'].map((k) => s.getAttribute(k));
+    const da = g.dataset.src, db = s.dataset.src;
+    g.dataset.src = db; s.dataset.src = da;
+    ['src', 'style'].forEach((k, j) => { g.setAttribute(k, b[j] || ''); s.setAttribute(k, a[j] || ''); });
+    carregar(g); carregar(s);
+    [g, x].forEach((n) => { n.classList.remove('mfl-troca'); void n.offsetWidth; n.classList.add('mfl-troca'); });
+    vibra(6);
   };
   const suave = () => (reduzido ? 'auto' : 'smooth');
   // leva as duas faixas a i; enquanto lá não chegam, a outra não é puxada para trás
@@ -388,8 +430,16 @@ function lado(el) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual - 1); }
   }));
   fotos.addEventListener('pointerdown', () => { alvo = null; }, { passive: true });   // quem desliza manda
-  // tocar na foto do lado leva a ela
-  fotos.addEventListener('click', (e) => { const p = e.target.closest('.mfl-p'); if (p && +p.dataset.i !== atual && !e.target.closest('button')) ir(+p.dataset.i); });
+  // tocar na foto do lado leva a ela; na foto ativa, tocar numa pequena troca-a com a grande
+  fotos.addEventListener('click', (e) => {
+    const p = e.target.closest('.mfl-p'); if (!p || e.target.closest('button')) return;
+    if (+p.dataset.i !== atual) return ir(+p.dataset.i);
+    const x = e.target.closest('.mfl-x'); if (x) trocar(p, x);
+  });
+  fotos.addEventListener('keydown', (e) => {
+    const x = e.target.closest?.('.mfl-x');
+    if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); trocar(x.closest('.mfl-p'), x); }
+  });
   // a deslizar as fotos: o título segue logo; a deslizar os títulos (como na página das garrafas): as fotos seguem quando param
   let raf = 0, tn = 0;
   fotos.addEventListener('scroll', () => {
@@ -408,6 +458,7 @@ function lado(el) {
       if (alvo === null && i !== atual) { vibra(6); ir(i, nomes); }
     }, 90);
   }, { passive: true });
+  medirTexto(); medirFolga();
   marcar(0);
   return { retomar() {}, parar() {}, desmontar() { cancelAnimationFrame(raf); clearTimeout(tn); clearTimeout(ta); } };
 }

@@ -17,7 +17,7 @@ const FIM = 18.55;       // s, o círculo do fim começa a fechar-se; daí até 
 const MOSTRA = 2000;     // ms que a carinha do toque fica
 const PARADO = 3;        // s, com «menos movimento» o logótipo fica parado neste instante (calma, cara do rótulo)
 const CX = 80.5, CY = 86; // centro da cara, para a carinha nova aparecer a crescer
-const TINTA = { color: false, ink: '#211e1e', light: '#f8f4ea' };
+const TINTA = { color: false, ink: '#221f1f', light: '#f8f4ea' };
 /* ecrã preto no fim (20/12, 17:16, para experimentar): quando o círculo do fim se fecha, tudo à volta fica preto,
    não só o logótipo; ao recomeçar, a faísca acende no preto e o ecrã volta a creme quando a chama aparece */
 const IX = 80.5, IY = 85, R0 = 116, R1 = 28;   // o círculo do fim, nas medidas do SVG (como em junto.js)

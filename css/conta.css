@@ -32,7 +32,7 @@
 .cg[aria-pressed="true"] { background: var(--rosa); border-color: var(--vermelho-forte); transform: rotate(var(--rb)) translateY(-3px); }
 .cg[aria-pressed="true"] .cg-visto { transform: scale(1); }
 .cg[aria-pressed="true"] .cg-g .garrafa { transform: rotate(calc(var(--rb) * -4)); }
-.cg[aria-pressed="true"] small { color: rgba(30, 30, 30, .7); }
+.cg[aria-pressed="true"] small { color: rgba(34, 31, 31, .7); }
 .cg:active { transform: scale(.94); }
 
 /* 2 · quanto choraste, uma linha por garrafa escolhida */
@@ -64,7 +64,7 @@
 
 /* janela de «recebido»: uma linha por garrafa */
 .recebido-lista { list-style: none; display: grid; gap: 6px; max-width: 290px; margin: 4px auto 14px; padding: 0; text-align: left; }
-.recebido-lista li { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 16px; background: rgba(30, 30, 30, .07); }
+.recebido-lista li { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 16px; background: rgba(34, 31, 31, .07); }
 .rl-cara { flex: none; width: 44px; height: 44px; padding: 5px; border-radius: 50%; background: var(--tinta); overflow: visible; }
 .recebido-lista span { display: grid; gap: 2px; font: 400 17px/1 var(--mao); color: var(--vermelho-forte); }
 .recebido-lista b { font: 700 15px/1.1 var(--texto); color: var(--tinta); }
@@ -79,23 +79,36 @@
 @keyframes entra-lado { from { opacity: 0; transform: translateX(24px); } }
 .cd-q { margin: 0; font: 400 clamp(30px, 8.6vw, 34px)/1.02 var(--mao); }   /* 20/12 (18:01): a pergunta é o título principal da página */
 .cd-nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* 20/12 (20:17), escolhas dele: os cartões das garrafas e das caras são escuros, só com o contorno creme, em 2 colunas */
 .cd-nome {
-  display: grid; gap: 4px; align-content: center; justify-items: start; min-height: 74px; padding: 10px 14px; border: 0;
-  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px; background: var(--creme); color: var(--tinta); text-align: left; cursor: pointer;
-  transform: rotate(var(--rb, -1deg)); transition: transform .25s var(--mola);
+  display: grid; gap: 4px; align-content: center; justify-items: start; min-height: 74px; padding: 10px 14px; border: 2.5px solid rgba(248, 244, 234, .3);
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px; background: none; color: var(--creme); text-align: left; cursor: pointer;
+  transform: rotate(var(--rb, -1deg)); transition: transform .25s var(--mola), border-color .2s, background-color .2s;
 }
 .cd-nome:nth-child(2n) { --rb: 1deg; }
 .cd-nome b { font: 400 22px/1 var(--mao); }
-.cd-nome small { font: 600 12.5px/1 var(--texto); color: var(--cinza); }
-.cd-nome:active { transform: scale(.95); }
-.cd-caras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.cd-caras button { display: grid; gap: 6px; justify-items: center; padding: 6px 2px 8px; border: 2.5px solid rgba(248, 244, 234, .25); border-radius: 16px; background: none; color: var(--creme); cursor: pointer; transition: transform .25s var(--mola), border-color .2s; }
-.cd-caras svg { width: 100%; aspect-ratio: 1; overflow: visible; }
-.cd-caras b { font: 600 11.5px/1.1 var(--texto); text-align: center; }
-.cd-caras [aria-pressed="true"] { border-color: var(--creme); background: rgba(248, 244, 234, .12); transform: scale(1.06) rotate(-3deg); }
+.cd-nome small { font: 600 12.5px/1 var(--texto); color: rgba(248, 244, 234, .6); }
+.cd-nome:active { transform: scale(.95); border-color: var(--creme); background: rgba(248, 244, 234, .12); }
+.cd-caras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cd-caras button {
+  display: grid; gap: 5px; justify-items: start; align-content: start; padding: 12px 14px 14px; border: 2.5px solid rgba(248, 244, 234, .3);
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px; background: none; color: var(--creme); text-align: left; cursor: pointer;
+  transform: rotate(var(--rb, -1deg)); transition: transform .25s var(--mola), border-color .2s;
+}
+.cd-caras button:nth-child(2n) { --rb: 1deg; }
+.cd-caras svg { width: 62px; aspect-ratio: 1; margin-bottom: 4px; overflow: visible; }
+.cd-caras b { font: 400 22px/1 var(--mao); }
+.cd-caras small { font: 600 12.5px/1.15 var(--texto); color: rgba(248, 244, 234, .6); }
+.cd-caras [aria-pressed="true"] { border-color: var(--creme); background: rgba(248, 244, 234, .12); transform: scale(1.04) rotate(-2deg); }
 .cd-salta { justify-self: start; padding: 6px 2px; border: 0; background: none; color: rgba(248, 244, 234, .7); font: 600 14.5px/1.2 var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cd-salta[hidden] { display: none; }
-.cd-nao { justify-self: start; }
+/* «Não, era só esta»: vermelho da chama, largura toda, separado das garrafas por uma linha com «ou» (20/12, 20:17) */
+.cd-nao { justify-self: stretch; margin-top: 30px; }
+.cd-nao::after {
+  content: 'ou'; position: absolute; left: 0; right: 0; top: -34px; height: 20px; font: 600 14px/20px var(--texto); color: rgba(248, 244, 234, .6); text-align: center;
+  background: linear-gradient(rgba(248, 244, 234, .28), rgba(248, 244, 234, .28)) left center / calc(50% - 22px) 1.5px no-repeat,
+              linear-gradient(rgba(248, 244, 234, .28), rgba(248, 244, 234, .28)) right center / calc(50% - 22px) 1.5px no-repeat;
+}
 .cd-feitas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .cd-feitas:empty { display: none; }
 .cd-feitas li { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 6px; border-radius: 12px; background: rgba(248, 244, 234, .12); font: 500 13.5px/1 var(--texto); }
@@ -106,3 +119,8 @@
 .cd form.conta { gap: 12px; }
 /* isco para robôs (botcheck da Web3Forms): nunca se vê */
 .conta-isco { display: none; }
+
+/* 23/12 (pedido dele): «Qual era a fase da receita?» (aguardente e rum), cartões iguais aos das caras, com a garrafinha desenhada */
+.cd-caras.cd-fases svg.fase-g { width: auto; height: 84px; aspect-ratio: auto; margin-bottom: 2px; }
+.cd-fases small { line-height: 1.25; }
+.cd-feitas i { font-style: normal; opacity: .7; }

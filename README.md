@@ -36,14 +36,14 @@ Na história, a faixa das fotos ocupa a largura toda e desvanece-se dos lados.
 | `js/comum.js`, `js/blocos.js` | Peças comuns: ícones, bolinhas toscas, janela que sobe de baixo |
 | `css/proto.css` | Estilos (primeiro o telemóvel; o bloco RESPONSIVE no fim trata do computador) |
 | `css/historia.css`, `css/conta.css` | Estilos da história e do «Choraste?» |
-| `css/fontes.css`, `assets/fonts/` | Lilita One, Bricolage Grotesque e Freckle Face (licença SIL Open Font) |
+| `css/fontes.css`, `assets/fonts/` | Freckle Face (títulos), Nunito (texto) e, de reserva, Lilita One e Bricolage Grotesque (licença SIL Open Font) |
 | `img/` | Rótulos para a garrafa 3D, fotos das garrafas e fotos do processo |
 | `assets/img/` | Ícone, ícone do iPhone e imagem de partilha |
 
 ## Caixa de mensagens
 
 As mensagens vão para a Google Sheet «Chora Bebé · mensagens» do Diogo: uma linha por mensagem, com data, nome,
-uma coluna por garrafa (quanto chorou), mensagem, tamanho do ecrã e língua. A folha também manda um email de aviso.
+uma coluna por garrafa (quanto chorou: Nada, Aqueceu, Lacrimejei ou Deitei fogo), a fase da receita na aguardente e no rum, mensagem, tamanho do ecrã e língua. A folha também manda um email de aviso.
 O código da folha (Apps Script, publicado como aplicação web) está em `ferramentas/mensagens-apps-script.gs`;
 o URL `/exec` vai em `URL_MENSAGENS`, no topo de `js/va.js`. Sem URL, a caixa aparece fechada e nada é enviado.
 Depois de mudar o script: Implementar → Gerir implementações → editar → Nova versão (o URL fica igual).

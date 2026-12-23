@@ -2,7 +2,8 @@
    Arrasta para a rodar em qualquer sentido (fica sempre ao centro e volta a pôr-se de pé), toca para dar uma volta.
    As perguntas à volta seguem a garrafa. Lá dentro o líquido fica sempre em baixo, as malaguetas boiam e chocam,
    e quem chocalhar a sério faz espuma. No telemóvel, abaná-lo também abana a garrafa (acelerómetro). */
-import { $, ICONE, garrafaSVG, logoVivo, faiscas, vibra, reduzido } from './comum.js';
+import { $, ICONE, garrafaSVG, faiscas, vibra, reduzido } from './comum.js';
+import CHAMA from './chama-garrafa-svg.js';
 
 /* medidas em mm (a de 50 ml é a medida a sério; a de 100 ml é estimada) */
 const BOT = {
@@ -15,7 +16,8 @@ const LIQ = { bagaco: ['#f0b24a', '#a8600c', .7], rum: ['#c8642a', '#5a2008', .7
 const FOV = 24, ELEV = 7 * Math.PI / 180;
 
 export const PINOS = [
-  { id: 'dura', t: 'Até quando?', lado: 1, y: (b) => b.Hs + b.Sh + b.rH + b.kH * .55, r: (b) => b.kR },
+  { id: 'dura', t: 'Validade',   // 23/12 (pedido dele): era «Até quando?»
+    lado: 1, y: (b) => b.Hs + b.Sh + b.rH + b.kH * .55, r: (b) => b.kR },
   { id: 'usa', t: 'Como se usa', lado: -1, y: (b) => b.Hs * .62, r: (b) => b.R },
   { id: 'leva', t: 'O que leva', lado: 1, y: (b) => b.Hs * .3, r: (b) => b.R }
 ];
@@ -27,10 +29,10 @@ export function criarGarrafa(caixa, { m: inicial, aoPino }) {
   let m = inicial, T3 = null, M = null, visivel = false, comecou = false;
   caixa.classList.add('g3', 'a-acender');
   caixa.innerHTML = `
-    <div class="g3-fogo" aria-hidden="true"><svg></svg></div>
+    <div class="g3-fogo" aria-hidden="true">${CHAMA}</div>
     <div class="g3-plano" aria-hidden="true">${garrafaSVG(m)}</div>
     <div class="g3-cena"></div>
-    <svg class="g3-linhas" aria-hidden="true">${PINOS.map(() => '<path stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle r="4.5" fill="#f8f4ea" stroke="#1e1e1e" stroke-width="2.5"/>').join('')}</svg>
+    <svg class="g3-linhas" aria-hidden="true">${PINOS.map(() => '<path stroke="#221f1f" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle r="4.5" fill="#f8f4ea" stroke="#221f1f" stroke-width="2.5"/>').join('')}</svg>
     ${PINOS.map((p) => `<button class="pino" type="button" data-pino="${p.id}">${p.t}</button>`).join('')}
     <p class="g3-carrega">a aquecer a garrafa</p>
     <div class="g3-dicas">
@@ -39,13 +41,26 @@ export function criarGarrafa(caixa, { m: inicial, aoPino }) {
     </div>`;
   const el = (s) => $(s, caixa);
   const linhas = [...el('.g3-linhas').children], botoes = PINOS.map((p) => el(`[data-pino="${p.id}"]`));
-  logoVivo(el('.g3-fogo svg'), { comChama: false, comLetras: false, comCara: false, forca: 1.15 });
+  /* a chama do logótipo (rosa e laranja). «Fogo vivo» como no logótipo: ao trocar de garrafa ou ao abanar o telemóvel,
+     o fogo cresce e sai o amarelo de trás do laranja. Com «menos movimento» fica parada. */
+  const chama = el('.g3-fogo svg');
+  if (reduzido) chama.pauseAnimations();
+  let vivoEm = 0;
+  const fogoVivo = () => {
+    if (reduzido || performance.now() - vivoEm < 1600) return;
+    vivoEm = performance.now();
+    chama.classList.remove('vivo'); void chama.getBoundingClientRect(); chama.classList.add('vivo');
+  };
+  chama.addEventListener('animationend', (e) => { if (e.target.classList.contains('cg-vivo0')) chama.classList.remove('vivo'); });
   botoes.forEach((b) => b.addEventListener('click', () => { b.classList.add('visto'); aoPino?.(b.dataset.pino); }));
   PINOS.forEach((p, i) => { botoes[i].style.setProperty('--tx', p.lado < 0 ? '-100%' : '0'); botoes[i].style.setProperty('--rp', `${p.lado * 2}deg`); });
 
   /* um ponto de pergunta no ecrã: bolinha na borda da garrafa, risco e balão */
   function poePino(i, dx, dy) {
-    const p = PINOS[i], gap = Math.min(22, M.w * .04), ax = dx + p.lado * gap;
+    const p = PINOS[i], gap = Math.min(22, M.w * .04), lw = botoes[i].offsetWidth;
+    let ax = dx + p.lado * gap;
+    // 23/12: o balão nunca sai do ecrã (em ecrãs estreitos encosta-se à borda da garrafa)
+    if (lw) ax = p.lado < 0 ? Math.max(ax, 6 + lw) : Math.min(ax, M.w - 6 - lw);
     botoes[i].style.left = `${ax.toFixed(1)}px`; botoes[i].style.top = `${dy.toFixed(1)}px`;
     linhas[i * 2].setAttribute('d', `M${(dx + p.lado * 2).toFixed(1)} ${dy.toFixed(1)}H${ax.toFixed(1)}`);
     linhas[i * 2 + 1].setAttribute('cx', dx.toFixed(1)); linhas[i * 2 + 1].setAttribute('cy', dy.toFixed(1));
@@ -56,8 +71,17 @@ export function criarGarrafa(caixa, { m: inicial, aoPino }) {
     const w = caixa.clientWidth, h = caixa.clientHeight;
     if (w < 20 || h < 20) return null;
     const b = BOT[100], Ht = altura(b), lado = Math.min(150, w * .335);
-    const esc = Math.max(.6, Math.min((h * .78) / Ht, (w - 2 * lado) / (2 * b.R)));
-    return { w, h, esc, cx: w / 2, base: h / 2 + (Ht * esc) / 2 + 4 };
+    // 23/12 (11:38, pedido dele): as garrafas maiores. Os balões do corpo ficam ao lado com 6 px de margem
+    // (antes reservava-se mais espaço do que eles ocupam) e a garrafa acaba por cima das dicas de rodar e abanar.
+    const gap = Math.min(22, w * .04), balao = Math.max(botoes[1]?.offsetWidth || 0, botoes[2]?.offsetWidth || 0) || 98;
+    const DICAS = 78, CIMA = 22;
+    const porAltura = Math.min((h * .86) / Ht, (h - DICAS - CIMA) / Ht);
+    const porLargura = Math.max((w - 2 * lado) / (2 * b.R), (w / 2 - 6 - gap - balao + 12) / b.R);   // em ecrãs estreitos o balão pode tapar 12 px da borda
+    const esc = Math.max(.6, Math.min(porAltura, porLargura));
+    // 23/12 (11:50, pedido dele): a garrafa e o fogo sobem uns pixels (havia mais espaço livre em cima do que em baixo),
+    // sem a tampa passar a 10 px do topo da caixa
+    const base = Math.min(h / 2 + (Ht * esc) / 2 + 4, h - DICAS + 4), subir = Math.max(0, Math.min(18, base - Ht * esc - 10));
+    return { w, h, esc, cx: w / 2, base: base - subir };
   }
   function posicionar() {
     const n = medidas();
@@ -147,6 +171,10 @@ if (uEspuma > .003) {
     const piriSecaM = new THREE.MeshPhysicalMaterial({ color: 0xc42a18, roughness: .5, clearcoat: .5, clearcoatRoughness: .3, emissive: 0x3a0804, emissiveIntensity: .6 });
     const peM = new THREE.MeshPhysicalMaterial({ color: 0x4c8a26, roughness: .45, clearcoat: .4, side: THREE.DoubleSide });
     const peSecoM = new THREE.MeshStandardMaterial({ color: 0x6d6a2a, roughness: .7, side: THREE.DoubleSide });
+    // 23/12 (pedido dele): no azeite forte as malaguetas foram tostadas no forno: castanho-avermelhado, em dois tons, e o pé escuro
+    const piriTostM = new THREE.MeshPhysicalMaterial({ color: 0x5a220c, roughness: .66, clearcoat: .12, clearcoatRoughness: .5 });
+    const piriTost2M = new THREE.MeshPhysicalMaterial({ color: 0x3e1806, roughness: .7, clearcoat: .1, clearcoatRoughness: .5 });
+    const peTostM = new THREE.MeshStandardMaterial({ color: 0x2a1c0c, roughness: .8, side: THREE.DoubleSide });
     const louroM = new THREE.MeshStandardMaterial({ color: 0x7c8a34, roughness: .65, side: THREE.DoubleSide });
     const papel = (side) => {
       const mt = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: .5, roughness: side ? .9 : .5, envMapIntensity: .9, side: side || THREE.FrontSide, color: side ? 0xefebe4 : 0xffffff });
@@ -156,7 +184,7 @@ if (uEspuma > .003) {
       }
       return mt;
     };
-    const mat = { vidroM, dentroM, brilhoM, liqM, liqDentroM, tampaM, piriM, piriSecaM, peM, peSecoM, louroM, rot: papel(), rotV: papel(THREE.BackSide), qr: papel(), qrV: papel(THREE.BackSide) };
+    const mat = { vidroM, dentroM, brilhoM, liqM, liqDentroM, tampaM, piriM, piriSecaM, piriTostM, piriTost2M, peM, peSecoM, peTostM, louroM, rot: papel(), rotV: papel(THREE.BackSide), qr: papel(), qrV: papel(THREE.BackSide) };
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
     const sx = sc.getContext('2d'), gr = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
     gr.addColorStop(0, 'rgba(40,20,16,.55)'); gr.addColorStop(.45, 'rgba(40,20,16,.25)'); gr.addColorStop(1, 'rgba(40,20,16,0)');
@@ -191,7 +219,7 @@ if (uEspuma > .003) {
     suporte.add(pontos);
     T3 = {
       THREE, renderer, scene, cam, garrafa, pivo, suporte, sombra, mat, textura, pop: 0, mexeu: 0, base: 0, plano, pimentos: [],
-      liq: { onda: { x: 0, z: 0, vx: 0, vz: 0 } },
+      liq: { onda: { x: 0, z: 0, vx: 0, vz: 0, wx: 0, wz: 0 } },
       fis: {
         Ms: new THREE.Matrix4(), Mi: new THREE.Matrix4(), MiA: new THREE.Matrix4(), Mc: new THREE.Matrix4(), M2: new THREE.Matrix4(), Mk: new THREE.Matrix4(), Mki: new THREE.Matrix4(),
         q: new THREE.Quaternion(), qA: new THREE.Quaternion(), qT: new THREE.Quaternion(), qI: new THREE.Quaternion(),
@@ -271,6 +299,7 @@ if (uEspuma > .003) {
       const th = (((screen.orientation && screen.orientation.angle) ?? window.orientation) || 0) * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
       A.ax = x * c - y * sn; A.ay = x * sn + y * c; A.az = z; A.t = performance.now();
       if (!A.sentiu && Math.hypot(x, y, z) > 2.5) { A.sentiu = true; dica.classList.add('foi'); }
+      if (Math.hypot(x, y, z) > 9) fogoVivo();   // um abanão a sério: o fogo cresce
     };
     addEventListener('devicemotion', ouvir);
     dica.hidden = false;
@@ -359,7 +388,13 @@ if (uEspuma > .003) {
     }
     return PEP[PEP.length - 1][1];
   };
-  function malagueta(len, { seca = false, gordura = 1, curva = .3, torce = 0 } = {}) {
+  /* 23/12 (pedido dele): as secas dos azeites são malaguetas velhas, engelhadas: achatadas, com vincos ao comprido e de través.
+     Igual nos dois azeites; no forte só muda a cor (tostadas). Junto ao pé os vincos desaparecem, para o capuz assentar. */
+  const engelhada = (torce) => (th, t) => {
+    const k = Math.min(1, t / .16);
+    return 1 + k * (-.14 * Math.cos(2 * th + torce) + .085 * Math.sin(5 * th + t * 9 + torce) * (1 - t * .4) + .04 * Math.sin(7 * th - t * 15));
+  };
+  function malagueta(len, { seca = false, tostada = 0, gordura = 1, curva = .3, torce = 0 } = {}) {
     const { THREE, mat } = T3, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
     const esp = new THREE.CatmullRomCurve3(Array.from({ length: 6 }, (_, i) => {
       const t = i / 5;
@@ -367,8 +402,8 @@ if (uEspuma > .003) {
     }));
     const R = len * .2 * gordura, rb = (t) => R * perfilR(t), r0 = rb(0);
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(varrer(esp, rb, { N: 30, A: 22, ini: .6, rugas: seca ? (th, t) => 1 + .04 * Math.sin(5 * th + t * 7) * (1 - t * .5) : null }), seca ? mat.piriSecaM : mat.piriM));
-    const verde = seca ? mat.peSecoM : mat.peM;
+    grp.add(new THREE.Mesh(varrer(esp, rb, { N: 30, A: seca ? 32 : 22, ini: .6, rugas: seca ? engelhada(torce) : null }), tostada ? (tostada === 1 ? mat.piriTostM : mat.piriTost2M) : seca ? mat.piriSecaM : mat.piriM));
+    const verde = tostada ? mat.peTostM : seca ? mat.peSecoM : mat.peM;
     // capuz: segue a forma do ombro, um nadinha por fora, e desce em cinco bicos
     const cp = [], ci = [], A2 = 40, J = 7;
     for (let j = 0; j <= A2; j++) {
@@ -461,7 +496,7 @@ if (uEspuma > .003) {
     F.tab = Float32Array.from({ length: Math.ceil(topoI * 2) + 2 }, (_, i) => rDentro(i / 2));
     F.chao = 2.8; F.teto = topoI - .3; F.visc = VISC[m.dentro] || VISC.aguardente;
     F.agit = F.espuma = F.monte = F.ag = F.turvo = 0;
-    Object.assign(T3.liq.onda, { x: 0, z: 0, vx: 0, vz: 0 });
+    Object.assign(T3.liq.onda, { x: 0, z: 0, vx: 0, vz: 0, wx: 0, wz: 0 });
     B.vida.fill(0); B.tam.fill(0); B.vivas = 0; B.geo.attributes.tam.needsUpdate = true;
     // a espuma é o líquido muito aclarado
     const hx = parseInt(c1.slice(1), 16), clara = (v, k) => v + ((hx >> k & 255) / 255 - v) * .22;
@@ -490,7 +525,7 @@ if (uEspuma > .003) {
     } else {
       const k = m.dentro === 'forte' ? 13 : 8;
       for (let i = 0; i < k; i++) {
-        const p = malagueta(15 + (i % 3) * 2, { seca: true, gordura: 1.05, curva: .2 + (i % 4) * .07, torce: i * 1.3 }), afunda = i % 4 === 3;
+        const p = malagueta(15 + (i % 3) * 2, { seca: true, tostada: m.dentro === 'forte' ? 1 + (i % 2) : 0, gordura: 1.05, curva: .2 + (i % 4) * .07, torce: i * 1.3 }), afunda = i % 4 === 3;
         poe(p, afunda ? 7 : nivel - 26, afunda ? 16 : nivel - 6, b.R * .55);
         corpo(p, feitio(i, afunda));
       }
@@ -509,10 +544,15 @@ if (uEspuma > .003) {
      Cada malagueta é um punhado de bolas presas umas às outras (corpo rígido por «shape matching»):
      as bolas não atravessam o vidro nem as bolas das outras, e a malagueta roda e anda com elas. */
   const NB = 150;
+  /* kd: quanto o líquido trava as malaguetas; sobe/some: bolhas e espuma; mola/amort: a superfície a voltar ao nível;
+     arrasta: quanto a superfície se inclina ao rodar; atraso: segundos que demora a reagir; pica: ondinhas ao chocalhar;
+     turb: remoinhos que mexem as malaguetas.
+     23/12 (pedido dele): o azeite é viscoso. A superfície reage com atraso, volta devagar e quase sem balançar,
+     e as malaguetas vão mais travadas. A aguardente e o rum ficam como estavam (ele gosta). */
   const VISC = {
-    aguardente: { kd: 3.2, sobe: 1, some: 1 },   // aguardente e rum: a espuma some depressa
-    leve: { kd: 4.4, sobe: .45, some: 1.7 },     // azeite: tudo mais lento
-    forte: { kd: 4.4, sobe: .45, some: 1.7 }
+    aguardente: { kd: 3.2, sobe: 1, some: 1, mola: 90, amort: 3.4, arrasta: .5, atraso: 0, pica: 1, turb: 1 },
+    leve: { kd: 7, sobe: .35, some: 2, mola: 26, amort: 8.5, arrasta: .16, atraso: .22, pica: .35, turb: .4 },
+    forte: { kd: 7, sobe: .35, some: 2, mola: 26, amort: 8.5, arrasta: .16, atraso: .22, pica: .35, turb: .4 }
   };
   const raioTab = (F, y) => { const i = Math.round(y * 2); return F.tab[i < 0 ? 0 : i >= F.tab.length ? F.tab.length - 1 : i]; };
 
@@ -593,7 +633,7 @@ if (uEspuma > .003) {
   /* um passo curto: forças do líquido, depois choques e forma */
   function passo(h, t) {
     const F = T3.fis, ps = T3.pimentos, ag = F.ag, nx = F.pn[0], ny = F.pn[1], nz = F.pn[2], pc = F.pn[3];
-    const kL = 1 - Math.exp(-h * F.visc.kd), kA = 1 - Math.exp(-h * .4), G = 1400, vmax = 230, turb = (ag * ag * 1300 + 1.2) * h, leva2 = ag * ag * 800 * h;
+    const kL = 1 - Math.exp(-h * F.visc.kd), kA = 1 - Math.exp(-h * .4), G = 1400, vmax = 230, turb = (ag * ag * 1300 + 1.2) * h * F.visc.turb, leva2 = ag * ag * 800 * h * F.visc.turb;
     for (const p of ps) {
       const { x, xa, v, vf, r, boia, n } = p;
       for (let i = 0, j = 0; i < n; i++, j += 3) {
@@ -711,11 +751,14 @@ if (uEspuma > .003) {
     for (let i = 0, j = 0; i < n; i++, j += 3) if (Math.abs(ys[i] - nivel) < 2) { sx += e[0] * a[j] + e[4] * a[j + 1] + e[8] * a[j + 2] + e[12]; sz += e[2] * a[j] + e[6] * a[j + 1] + e[10] * a[j + 2] + e[14]; sq++; }
     const cx = sq ? sx / sq : e[12], cz = sq ? sz / sq : e[14];
     // a superfície atrasa-se quando a garrafa roda e depois balança até assentar (mola); a chocalhar fica picada
-    const o = liq.onda;
-    o.x += W.z * .5 * dt; o.z -= W.x * .5 * dt;
-    const Ab = T3.abano, ex = Ab ? -7 * Ab.ax : 0, ez = Ab ? -7 * Ab.az : 0;
-    o.vx += (-o.x * 90 + ex + ag * Math.sin(t * 23) * 45) * dt; o.vz += (-o.z * 90 + ez + ag * Math.cos(t * 19) * 45) * dt;
-    const am = Math.exp(-dt * 3.4); o.vx *= am; o.vz *= am;
+    const o = liq.onda, V = F.visc;
+    // no azeite a superfície só sente a rotação com atraso (viscoso)
+    const kw = V.atraso ? 1 - Math.exp(-dt / V.atraso) : 1;
+    o.wx += (W.x - o.wx) * kw; o.wz += (W.z - o.wz) * kw;
+    o.x += o.wz * V.arrasta * dt; o.z -= o.wx * V.arrasta * dt;
+    const Ab = T3.abano, ex = Ab ? -7 * Ab.ax * (V.atraso ? .6 : 1) : 0, ez = Ab ? -7 * Ab.az * (V.atraso ? .6 : 1) : 0, fp = V.atraso ? .5 : 1;
+    o.vx += (-o.x * V.mola + ex + ag * Math.sin(t * 23 * fp) * 45 * V.pica) * dt; o.vz += (-o.z * V.mola + ez + ag * Math.cos(t * 19 * fp) * 45 * V.pica) * dt;
+    const am = Math.exp(-dt * V.amort); o.vx *= am; o.vz *= am;
     o.x = Math.max(-.6, Math.min(.6, o.x + o.vx * dt)); o.z = Math.max(-.6, Math.min(.6, o.z + o.vz * dt));
     const nl = Math.hypot(o.x, 1, o.z), nx = o.x / nl, ny = -1 / nl, nz = o.z / nl, pc = -(nx * cx + ny * nivel + nz * cz);
     F.pn[0] = nx; F.pn[1] = ny; F.pn[2] = nz; F.pn[3] = pc;
@@ -869,7 +912,7 @@ if (uEspuma > .003) {
       }
       T3.volta = null;
       T3.troca = { t0: performance.now(), dir, fase: 0, r0: T3.garrafa.rotation.y };
-      caixa.classList.add('a-trocar');
+      caixa.classList.add('a-trocar'); fogoVivo();
       vibra(8);
     }
   };

@@ -14,7 +14,7 @@
 .va-barra { gap: 10px; }
 .hx-modos {
   display: flex; gap: 4px; margin-left: auto; padding: 4px; border-radius: 18px 20px 16px 22px / 20px 16px 22px 18px;
-  background: rgba(30, 30, 30, .1);
+  background: rgba(34, 31, 31, .1);
 }
 .hx-modos button {
   display: flex; align-items: center; gap: 5px; height: 38px; min-width: 38px; padding: 0 10px; border: 0; border-radius: 14px;
@@ -106,7 +106,7 @@
   border-radius: 26px 30px 24px 32px / 30px 24px 32px 26px; overflow: hidden; position: relative;
 }
 .ac-rosa { background: var(--rosa); }
-.ac-creme { background: var(--creme); box-shadow: inset 0 0 0 2px rgba(30, 30, 30, .08); }
+.ac-creme { background: var(--creme); box-shadow: inset 0 0 0 2px rgba(34, 31, 31, .08); }
 .ac-tinta { background: var(--tinta); color: var(--creme); }
 .ac-vermelho { background: var(--vermelho-forte); color: var(--creme); }
 .ac-arte { position: relative; min-height: 0; margin-bottom: 10px; }
@@ -140,7 +140,7 @@
 .ac-chuva img { position: absolute; height: auto; transform: rotate(var(--r)); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); animation: cai .9s cubic-bezier(.45, 0, .7, 1.25) both; animation-delay: var(--atraso); }
 @keyframes cai { from { transform: translateY(var(--de)) rotate(calc(var(--r) - 120deg)); } }
 .ac-pontos { display: flex; gap: 6px; }
-.ac-pontos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(30, 30, 30, .2); transition: background-color .25s, transform .25s var(--mola); }
+.ac-pontos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(34, 31, 31, .2); transition: background-color .25s, transform .25s var(--mola); }
 .ac-pontos i.feito { background: var(--tinta); transform: scale(1.3); }
 .redondo:disabled { opacity: .3; cursor: default; }
 
@@ -177,7 +177,7 @@
 .nu::-webkit-scrollbar { display: none; }
 .nu-s { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; color: var(--creme); isolation: isolate; }
 /* fotos a duas cores: escuro → claro */
-.nu-a { --c1: #1e1e1e; --c2: #fdadae; }
+.nu-a { --c1: #221f1f; --c2: #fdadae; }
 .nu-b { --c1: #6e1013; --c2: #ffd7c9; }
 .nu-foto { position: absolute; inset: 0; background: var(--c2); }
 .nu-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(1.08); mix-blend-mode: multiply; }
@@ -218,7 +218,7 @@
 .lado-modos small { display: block; font-size: 13.5px; line-height: 1.38; color: rgba(248, 244, 234, .74); }
 .lado-modos [aria-pressed="true"] { background: var(--creme); border-color: var(--creme); color: var(--tinta); }
 .lado-modos [aria-pressed="true"] b { color: var(--vermelho-forte); }
-.lado-modos [aria-pressed="true"] small { color: rgba(30, 30, 30, .72); }
+.lado-modos [aria-pressed="true"] small { color: rgba(34, 31, 31, .72); }
 .lado-nota { margin: 16px 0 0; font-size: 13.5px; color: rgba(248, 244, 234, .55); }
 @media (min-width: 760px) and (min-height: 600px) { .lado { width: min(380px, 36vw); } }
 
@@ -306,3 +306,54 @@
     mask-image: linear-gradient(90deg, transparent, transparent calc(50% - var(--w) * 2.3), #000 calc(50% - var(--w) * 1.1), #000 calc(50% + var(--w) * 1.1), transparent calc(50% + var(--w) * 2.3));
   }
 }
+
+/* 20/12 (20:14): o texto ao meio entre a foto e a barra de baixo. O bloco fica no mesmo sítio (nada salta) e o texto, ao centro
+   do bloco, sobe metade do vazio que fica por baixo da foto (--folga, medido em historias.js); --barra é a distância do topo
+   da barra ao topo das setas (11 px no iPhone 13). Não apanha toques, para se poder deslizar as fotos por baixo dele. */
+.mfl .mf-txt { align-content: center; padding-top: 0; padding-bottom: 0; translate: 0 calc((var(--barra, 11px) - var(--folga, 11px)) / 2); pointer-events: none; }
+
+/* 23/12: a história em 7 ecrãs (HISTORIA em historia-fotos.js). Numa foto podem estar por cima fotos pequenas,
+   como polaroides soltas (tocar numa troca-a com a grande), um papelinho colado no canto (ecrã 1) ou, no lugar da foto,
+   as garrafas 3D (ecrã 6, até chegar a foto da caixa). O texto por baixo fica com a altura do maior (--txt, medido em historias.js),
+   para a foto não mudar de tamanho de ecrã para ecrã; no último ecrã leva o botão «Qual é a tua?». */
+.mfl-p { position: relative; container-type: inline-size; }
+.mfl .mf-txt { min-height: var(--txt, calc(4 * 1.38 * 15.5px + 14px)); }
+.mfl .mf-txt .hx-ir { pointer-events: auto; margin-top: 14px; }
+.mfl .mf-txt .hx-ir[hidden] { display: none; }
+.mfl-x {
+  position: absolute; z-index: 2; width: 40%; padding: 4px; background: #fffdf8; border-radius: 3px; cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .28), 0 10px 20px rgba(0, 0, 0, .32); transition: transform .35s var(--mola);
+}
+.mfl-x img { border-radius: 1px; }
+.mfl-x1 { right: -12px; bottom: 7%; transform: rotate(7deg); }
+.mfl-x2 { left: -12px; top: 6%; transform: rotate(-6deg); }
+.mfl-p:not(.ativo) .mfl-x { pointer-events: none; }
+@media (hover: hover) { .mfl-p.ativo .mfl-x:hover { transform: rotate(0deg) scale(1.04); } }
+.mfl-x:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+.mfl-troca { animation: mfl-troca .4s var(--suave); }
+@keyframes mfl-troca { from { opacity: .35; scale: .95; } to { opacity: 1; scale: 1; } }
+/* o papelinho: amarelo, com fita-cola por cima e o nome escrito à mão (ou uma foto pequenina, quando ele a mandar) */
+.mfl-postit {
+  position: absolute; z-index: 3; right: -10px; top: 5%; width: 38%; aspect-ratio: 1; display: grid; place-items: center; padding: 8px;
+  background: #ffe27a; color: var(--tinta); transform: rotate(6deg); box-shadow: 0 3px 6px rgba(0, 0, 0, .25), 0 12px 18px rgba(0, 0, 0, .2);
+  border-radius: 1px 1px 2px 14px / 1px 1px 2px 10px;
+}
+.mfl-postit::before {
+  content: ''; position: absolute; top: -9px; left: 50%; width: 46%; height: 18px; translate: -50% 0; rotate: -4deg;
+  background: rgba(255, 253, 248, .62); box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+.mfl-postit i { font: 400 clamp(14px, 8cqw, 24px)/1.05 var(--mao); font-style: normal; text-align: center; }
+.mfl-postit i::after { content: ' ♥'; color: var(--vermelho); }
+.mfl-postit.com-foto { align-content: start; gap: 3px; width: 40%; padding: 4px 4px 5px; aspect-ratio: auto; }
+/* 23/12 11:13 (pedido dele): a foto da avó sem o amarelo, igual às fotos pequenas dos outros ecrãs (moldura branca, mesma sombra,
+   sem fita-cola); fica o nome escrito à mão com o coração, na borda de baixo, como numa polaroide */
+.mfl-postit.com-foto { background: #fffdf8; border-radius: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, .28), 0 10px 20px rgba(0, 0, 0, .32); }
+.mfl-postit.com-foto::before { display: none; }
+.mfl-postit.com-foto img { aspect-ratio: 1; border-radius: 1px; }
+.mfl-postit.com-foto i { font-size: clamp(11px, 5.4cqw, 16px); }
+/* ecrã 6: as garrafas no lugar da foto, num fundo creme */
+.mfl-garrafas { display: grid; align-items: end; aspect-ratio: 3 / 4; background: #ece3d2; border-radius: 2px; overflow: hidden; }
+.mfl-garrafas .leque { width: 100%; height: auto; padding-bottom: 16%; }
+#va-historia .mfl-garrafas .leque-g { filter: drop-shadow(0 6px 10px rgba(30, 20, 20, .3)); }
+.mfl .mf-d { text-wrap: pretty; }
+.mfl .mfl-nomes .slide b { white-space: nowrap; }

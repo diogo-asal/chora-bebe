@@ -4,7 +4,7 @@ import { ARTE } from './arte-dados.js';
 import { PECAS } from './carinhas.js';
 
 export const COR = {
-  tinta: '#1e1e1e', creme: '#f8f4ea', branco: '#ffffff',
+  tinta: '#221f1f', creme: '#f8f4ea', branco: '#ffffff',
   red: '#c22e2e', pink: '#d5507a', blush: '#f59aa2', tongue: '#e0708f',
   blue: '#8fcbe8', pale: '#cfeaf6', orange: '#f08a2c', yellow: '#ffd23f',
   green: '#3fb33f', brown: '#b8714f', beige: '#eac39a', chiliR: '#d94d55', chiliR2: '#b73b42'

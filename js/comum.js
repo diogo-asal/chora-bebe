@@ -12,8 +12,9 @@ export const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const vibra = (p) => { try { if (!reduzido) navigator.vibrate?.(p); } catch (e) { /* sem vibração */ } };
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-// estatísticas (Umami, ver index.html): conta um clique com nome; sem Umami (protótipo, bloqueador) não faz nada
+// estatísticas: eventos com nome no Umami (script no index.html); sem Umami (bloqueador, protótipo) não faz nada
 export const conta = (evento, dados) => { try { window.umami?.track(evento, dados); } catch (e) { /* sem estatísticas */ } };
+
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 0;
 
@@ -22,8 +23,9 @@ export const ICONE = {
   voltar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   seguir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   enviar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
-  abanar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 8v8M20.5 8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  rodar: '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M5 9c3-4 8-5 11-5s8 1 11 5M5 9l-1-5M5 9l5 0M27 11c-3 4-8 5-11 5s-8-1-11-5M27 11l1 5M27 11l-5 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  /* 23/12 (pedido dele): as duas dicas da garrafa com ícones da mesma família, Phosphor Icons «bold» (licença MIT, phosphoricons.com) */
+  abanar: '<svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M164,28H92A28,28,0,0,0,64,56V200a28,28,0,0,0,28,28h72a28,28,0,0,0,28-28V56A28,28,0,0,0,164,28Zm4,172a4,4,0,0,1-4,4H92a4,4,0,0,1-4-4V56a4,4,0,0,1,4-4h72a4,4,0,0,1,4,4Zm64-100v56a12,12,0,0,1-24,0V100a12,12,0,0,1,24,0ZM48,100v56a12,12,0,0,1-24,0V100a12,12,0,0,1,24,0Z"/></svg>',
+  rodar: '<svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M220,148v36c0,13.85-1.63,26.52-4.58,35.68a12,12,0,0,1-22.84-7.36c2.14-6.65,3.42-17.24,3.42-28.32V148a8,8,0,0,0-16,0v4a12,12,0,0,1-24,0V132a8,8,0,0,0-16,0v12a12,12,0,0,1-24,0V76a8,8,0,0,0-16,0V184a12,12,0,0,1-22.18,6.34l-18.68-30-.21-.34A8,8,0,0,0,45,167.92L70.27,209.8a12,12,0,0,1-20.56,12.39l-25.31-42-.12-.2A32,32,0,0,1,76,142.83V76a32,32,0,0,1,64,0v25a32,32,0,0,1,36.78,17A32,32,0,0,1,220,148ZM252.48,47.51l-32-32a12,12,0,0,0-17,17L215,44H172a12,12,0,0,0,0,24h43L203.51,79.51a12,12,0,1,0,17,17l32-32A12,12,0,0,0,252.48,47.51Z"/></svg>'
 };
 
 /* ------------------------------------------------------------------
@@ -36,8 +38,8 @@ export function montarSprite() {
     `<symbol id="cb-logo" viewBox="10 -80 336 432">${chama()}${letras()}${cabeca()}${cara(c0, { color: false })}</symbol>` +
     `<symbol id="cb-cabeca" viewBox="140 18 136 146">${cabeca()}${cara(c0, { color: false })}</symbol>` +
     CHILI_VB.map((vb, i) => `<symbol id="cb-chili-${i}" viewBox="${vb}">${malagueta(i)}</symbol>`).join('') +
-    `<symbol id="cb-gota" viewBox="0 0 24 32"><path d="M12 1.5C12 1.5 2.5 14 2.5 21a9.5 9.5 0 0 0 19 0C21.5 14 12 1.5 12 1.5Z" fill="currentColor" stroke="#1e1e1e" stroke-width="2.4" stroke-linejoin="round"/><path d="M7.5 21.5a4.8 4.8 0 0 0 3 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></symbol>` +
-    `<symbol id="cb-aviso" viewBox="0 0 32 32"><path d="M16 3 30 28H2Z" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/><path d="M16 11v8" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="23.6" r="2" fill="#ffd23f"/></symbol>`;
+    `<symbol id="cb-gota" viewBox="0 0 24 32"><path d="M12 1.5C12 1.5 2.5 14 2.5 21a9.5 9.5 0 0 0 19 0C21.5 14 12 1.5 12 1.5Z" fill="currentColor" stroke="#221f1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M7.5 21.5a4.8 4.8 0 0 0 3 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></symbol>` +
+    `<symbol id="cb-aviso" viewBox="0 0 32 32"><path d="M16 3 30 28H2Z" fill="#221f1f" stroke="#221f1f" stroke-width="3" stroke-linejoin="round"/><path d="M16 11v8" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="23.6" r="2" fill="#ffd23f"/></symbol>`;
   const mini = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CHILI_VB[0]}">${malagueta(0)}</svg>`;
   document.documentElement.style.setProperty('--malagueta', `url("data:image/svg+xml,${encodeURIComponent(mini)}")`);
 }
@@ -46,12 +48,18 @@ export const useSVG = (id, vb, cls = '', extra = '') => {
   return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true" ${extra}><use href="#${id}" width="${w}" height="${h}"/></svg>`;
 };
 export const chiliSVG = (tipo) => useSVG(`cb-chili-${tipo}`, CHILI_VB[0]);
+/* 23/12 (pedido dele): a força passa a uma escala de 5 malaguetas (as do rótulo), pintadas conforme a força e as outras por pintar.
+   Aceita meias: 1.5 pinta a segunda malagueta só até meio. */
 export function forcaHTML(n, cls = '') {
   let s = '';
-  for (let i = 0; i < 3; i++) s += i < n ? chiliSVG(Math.min(i, 1)) : chiliSVG(2);
-  return `<span class="forca ${cls}" role="img" aria-label="Força ${n} de 3">${s}</span>`;
+  for (let i = 0; i < 5; i++) {
+    const cheia = chiliSVG(i === 0 ? 0 : 1), vazia = chiliSVG(2);
+    s += i + 1 <= n ? cheia : i < n ? `<span class="meia">${vazia}${cheia}</span>` : vazia;
+  }
+  return `<span class="forca ${cls}" role="img" aria-label="Picante: ${String(n).replace('.', ',')} em 5">${s}</span>`;
 }
-export const picaTexto = (n) => (n === 3 ? 'pica muito' : n === 2 ? 'pica bem' : 'pica pouco');
+// 23/12 (palavras dele): fraco «pica pouco», forte «pica um bocadinho», aguardente e rum «pica muito»
+export const picaTexto = (n) => (n >= 4 ? 'pica muito' : n >= 3 ? 'pica bem' : n > 1 ? 'pica um bocadinho' : 'pica pouco');
 export const duraCurto = (m) => m.dura.replace(/\.$/, '').split('. ')[0];
 export const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
 
@@ -75,7 +83,7 @@ function onda(y, amp = 2.6) {
   return d + ' V260 H-40 Z';
 }
 function malaguetaDentro(x, y, rot, esc, cor) {
-  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${esc})"><path d="M0 0c4-9 14-14 24-13 3 0 4 3 1 4-9 3-15 9-19 17-2 4-7 2-6-8z" fill="${cor}" stroke="#1e1e1e" stroke-width="1.6" stroke-linejoin="round"/><path d="M23-13c2-3 5-4 8-3" stroke="#1e1e1e" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${esc})"><path d="M0 0c4-9 14-14 24-13 3 0 4 3 1 4-9 3-15 9-19 17-2 4-7 2-6-8z" fill="${cor}" stroke="#221f1f" stroke-width="1.6" stroke-linejoin="round"/><path d="M23-13c2-3 5-4 8-3" stroke="#221f1f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
 }
 export function garrafaSVG(m, cls = '') {
   const id = `g${++uid}`;
@@ -89,7 +97,7 @@ export function garrafaSVG(m, cls = '') {
   const [ix, iy, iw, ih] = g.img;
   let coisas = '';
   if (m.dentro === 'aguardente') {
-    coisas = '<path d="M61 70C54 102 38 144 25 186C42 152 62 112 73 77C72 71 65 67 61 70Z" fill="#c22e2e" stroke="#1e1e1e" stroke-width="1.8" stroke-linejoin="round"/>' +
+    coisas = '<path d="M61 70C54 102 38 144 25 186C42 152 62 112 73 77C72 71 65 67 61 70Z" fill="#c22e2e" stroke="#221f1f" stroke-width="1.8" stroke-linejoin="round"/>' +
       '<path d="M58 72C61 64 70 64 74 74" fill="none" stroke="#3fb33f" stroke-width="4.2" stroke-linecap="round"/><path d="M66 66C67 60 71 57 76 58" fill="none" stroke="#3fb33f" stroke-width="3" stroke-linecap="round"/>';
   } else {
     const n = m.dentro === 'forte' ? 9 : 5, cor = m.dentro === 'forte' ? '#7a1a14' : '#a32a22';
@@ -98,7 +106,7 @@ export function garrafaSVG(m, cls = '') {
       const t = (i + .5) / n;
       coisas += malaguetaDentro(18 + ((i * 37) % 54), alto + t * (baixo - alto), (i * 67) % 140 - 70, .9, cor);
     }
-    if (m.dentro === 'leve') coisas += `<path d="M66 ${baixo - 30}c10-14 20-18 22-16 1 8-8 20-22 16z" fill="#6b7a2a" stroke="#1e1e1e" stroke-width="1.6"/>`;
+    if (m.dentro === 'leve') coisas += `<path d="M66 ${baixo - 30}c10-14 20-18 22-16 1 8-8 20-22 16z" fill="#6b7a2a" stroke="#221f1f" stroke-width="1.6"/>`;
   }
   const estrias = Array.from({ length: 8 }, (_, i) => `<path d="M${34.5 + i * 4.4} 9V40" stroke="#3b3836" stroke-width="1.6" stroke-linecap="round"/>`).join('');
   return `<svg class="garrafa ${cls}" viewBox="${g.vb}" aria-hidden="true"><defs><clipPath id="${id}c"><path d="${g.dentro}"/></clipPath>` +
@@ -106,10 +114,10 @@ export function garrafaSVG(m, cls = '') {
     '<g class="garrafa-g">' +
     `<path d="${g.vidro}" fill="rgba(255,255,255,.4)"/>` +
     `<g clip-path="url(#${id}c)"><g class="onda"><path d="${onda(g.nivel)}" fill="${m.liquido}"/></g>${coisas}<rect x="0" y="0" width="100" height="260" fill="url(#${id}s)"/></g>` +
-    `<path d="${g.vidro}" fill="none" stroke="#1e1e1e" stroke-width="3.2" stroke-linejoin="round"/>` +
+    `<path d="${g.vidro}" fill="none" stroke="#221f1f" stroke-width="3.2" stroke-linejoin="round"/>` +
     `<image href="img/rotulo-${m.img}.webp" x="${ix}" y="${iy}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>` +
     `<path d="${g.brilho}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".55"/>` +
-    `<rect x="30" y="4" width="40" height="40" rx="5" fill="#1e1e1e"/>${estrias}<rect x="29" y="38" width="42" height="7" rx="2.5" fill="#1e1e1e"/>` +
+    `<rect x="30" y="4" width="40" height="40" rx="5" fill="#221f1f"/>${estrias}<rect x="29" y="38" width="42" height="7" rx="2.5" fill="#221f1f"/>` +
     '</g></svg>';
 }
 
@@ -348,7 +356,45 @@ export function montarFolha(palco) {
   F = { palco, el: $('#folha'), fundo: $('#folha-fundo'), corpo: $('#folha-corpo'), aberta: false, antes: null, t: 0 };
   F.fundo.addEventListener('click', voltar);
   $('#folha-x').addEventListener('click', voltar);
-  F.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); voltar(); } });
+  F.el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); voltar(); return; }
+    // 23/12: no computador, as setas do teclado fazem o mesmo que deslizar
+    if (F.lado && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input, textarea')) { e.preventDefault(); F.lado(e.key === 'ArrowRight' ? 1 : -1); }
+  });
+  /* 23/12 (pedido dele): com a janela aberta, deslizar para o lado passa à garrafa do lado e fica a mesma janela.
+     Só conta se o dedo for claramente para o lado (o scroll para baixo e a pega para fechar ficam como estavam). */
+  let sx = null, sy = 0, st = 0, eixo = '';
+  const repoe = (anima) => { F.corpo.style.transition = anima ? 'transform .2s, opacity .2s' : ''; F.corpo.style.transform = ''; F.corpo.style.opacity = ''; };
+  F.el.addEventListener('touchstart', (e) => {
+    sx = null;
+    if (!F.lado || e.touches.length > 1 || e.target.closest('.folha-pega')) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = performance.now(); eixo = '';
+  }, { passive: true });
+  F.el.addEventListener('touchmove', (e) => {
+    if (sx == null) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (!eixo && Math.hypot(dx, dy) > 10) eixo = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+    if (eixo === 'x') { F.corpo.style.transition = 'none'; F.corpo.style.transform = `translateX(${dx * .6}px)`; F.corpo.style.opacity = String(1 - Math.min(.6, Math.abs(dx) / 400)); }
+  }, { passive: true });
+  const fimToque = (e) => {
+    if (sx == null) return;
+    const t = e.changedTouches?.[0], dx = t && e.type === 'touchend' ? t.clientX - sx : 0, rapido = performance.now() - st < 350, era = eixo;
+    sx = null; eixo = '';
+    if (era !== 'x') return;
+    if (Math.abs(dx) > 70 || (rapido && Math.abs(dx) > 35)) { repoe(false); F.lado(dx < 0 ? 1 : -1); }   // da direita para a esquerda = a garrafa seguinte
+    else repoe(true);
+  };
+  F.el.addEventListener('touchend', fimToque);
+  F.el.addEventListener('touchcancel', fimToque);
+  // trackpad do computador (deslizar com dois dedos para o lado)
+  let somaX = 0, parado = 0;
+  F.el.addEventListener('wheel', (e) => {
+    if (!F.lado || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    const agora = performance.now();
+    if (agora < parado) return;
+    somaX += e.deltaX;
+    if (Math.abs(somaX) > 80) { const d = somaX > 0 ? 1 : -1; somaX = 0; parado = agora + 700; F.lado(d); }
+  }, { passive: true });
   // puxar a pega para baixo fecha
   const pega = $('#folha-pega');
   let y0 = null, dy = 0;
@@ -364,7 +410,7 @@ export function montarFolha(palco) {
 }
 function fecharAgora() {
   if (!F.aberta) return;
-  F.aberta = false;
+  F.aberta = false; F.lado = null;
   F.fundo.classList.remove('mostra'); F.el.classList.remove('mostra');
   [...F.palco.children].forEach((el) => { el.inert = false; });
   clearTimeout(F.t);
@@ -372,8 +418,10 @@ function fecharAgora() {
   F.antes?.focus?.({ preventScroll: true });
   F.aoFechar?.();
 }
-export function abrirFolha(html, { rotulo = '', classe = '', depois, aoFechar } = {}) {
+export function abrirFolha(html, { rotulo = '', classe = '', depois, aoFechar, lado = null, entra = 0 } = {}) {
   F.corpo.innerHTML = html;
+  F.lado = lado;   // 23/12: (d) => passa à garrafa do lado (deslizar ou setas)
+  if (entra && F.aberta && !reduzido) F.corpo.animate([{ transform: `translateX(${entra * 56}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   F.el.className = `folha ${classe}${F.aberta ? ' mostra' : ''}`;
   F.el.setAttribute('aria-label', rotulo);
   F.aoFechar = aoFechar;

@@ -1,12 +1,12 @@
 /* VOICE   festa caseira, um presente de Natal: atrevido e quente, nunca berrante
    IDEA    o rótulo da garrafa (chama preta, bebé de óculos, etiquetas recortadas) feito ecrã
    PICTURE o bebé na chama com fogo vivo; nas versões, a estante, a conversa e a garrafa em 3D
-   COLOUR  creme #f8f4ea, tinta #1e1e1e, vermelho = o rosa-vermelho da chama do logótipo #e2526b (20/12), laranja e amarelo só no fogo
-   TYPE    Lilita One nos títulos, Bricolage Grotesque no texto, Freckle Face nos pormenores à mão
+   COLOUR  creme #f8f4ea, tinta #221f1f, vermelho = o rosa-vermelho da chama do logótipo #e2526b (20/12), laranja e amarelo só no fogo
+   TYPE    Freckle Face nos títulos e pormenores à mão, Nunito no texto (era Bricolage Grotesque até 20/12, 20:41)
    LAYOUT  telemóvel primeiro: cada versão ocupa o ecrã todo; no computador fica dentro de um telemóvel */
 
 :root {
-  --tinta: #1e1e1e;
+  --tinta: #221f1f;
   --creme: #f8f4ea;
   --branco: #fff;
   --vermelho: #e2526b;
@@ -23,7 +23,7 @@
   --suave: cubic-bezier(.2, .8, .2, 1);
   --recorte: 15px 22px 14px 20px / 20px 14px 22px 15px;
   --risco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 9' preserveAspectRatio='none'%3E%3Cpath d='M2 6C40 2 70 7 104 4S168 3 198 5' fill='none' stroke='%23e2526b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
-  --risco-fino: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C40 2.2 70 4.2 104 3S168 2.4 199 3.4' fill='none' stroke='%231e1e1e' stroke-opacity='.28' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --risco-fino: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C40 2.2 70 4.2 104 3S168 2.4 199 3.4' fill='none' stroke='%23221f1f' stroke-opacity='.28' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E");
   color-scheme: light;
 }
@@ -117,7 +117,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 }
 .folha.mostra { transform: none; }
 .folha-pega { flex: none; display: grid; place-items: center; height: 28px; cursor: grab; touch-action: none; }
-.folha-pega i { width: 46px; height: 5px; border-radius: 3px; background: rgba(30, 30, 30, .25); }
+.folha-pega i { width: 46px; height: 5px; border-radius: 3px; background: rgba(34, 31, 31, .25); }
 .folha-x { position: absolute; top: 12px; right: 14px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--tinta); color: var(--creme); cursor: pointer; }
 .folha-x svg { width: 17px; height: 17px; }
 .folha-corpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 22px; }
@@ -130,9 +130,9 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .ficha-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 700 14px/1 var(--texto); }
 .ficha-meta .forca svg { width: 19px; height: 25px; }
 .ficha-pilulas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.separadores { position: relative; display: flex; border-bottom: 2px solid rgba(30, 30, 30, .12); margin: 0 -6px 14px; overflow-x: auto; scrollbar-width: none; }
+.separadores { position: relative; display: flex; border-bottom: 2px solid rgba(34, 31, 31, .12); margin: 0 -6px 14px; overflow-x: auto; scrollbar-width: none; }
 .separadores::-webkit-scrollbar, .paineis::-webkit-scrollbar, .hist-lista::-webkit-scrollbar, .c-hist::-webkit-scrollbar { display: none; }
-.separadores button { flex: 1 0 auto; min-height: 44px; padding: 2px 8px 0; border: 0; background: none; font: 18px/1 var(--mao); color: rgba(30, 30, 30, .5); cursor: pointer; }
+.separadores button { flex: 1 0 auto; min-height: 44px; padding: 2px 8px 0; border: 0; background: none; font: 18px/1 var(--mao); color: rgba(34, 31, 31, .5); cursor: pointer; }
 .separadores button[aria-selected="true"] { color: var(--tinta); }
 .separador-risco { position: absolute; left: 0; bottom: -2px; width: 0; height: 4px; border-radius: 2px; background: var(--vermelho); transition: transform .3s var(--suave), width .3s var(--suave); }
 .paineis { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -165,7 +165,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .validade { background: var(--branco); border-radius: 22px 26px 20px 28px / 26px 20px 28px 22px; padding: 14px 16px; }
 .validade-titulo { font: 20px/1 var(--mao); color: var(--vermelho-forte); margin: 0 0 8px; }
 .validade dl { margin: 0; display: grid; gap: 8px; }
-.validade dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 2px dashed rgba(30, 30, 30, .14); }
+.validade dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 2px dashed rgba(34, 31, 31, .14); }
 .validade dt { font: 750 18px/1.1 var(--texto); }
 .validade dt small { display: block; font: 500 14px/1.2 var(--texto); color: var(--cinza); }
 .validade dd { margin: 0; font: 30px/1 var(--titulo); color: var(--vermelho-forte); text-transform: uppercase; white-space: nowrap; }
@@ -174,7 +174,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 /* história em cartões */
 .hist { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: 100%; }
 .hist-barras { display: flex; gap: 4px; }
-.hist-barras i { flex: 1; height: 4px; border-radius: 2px; background: rgba(30, 30, 30, .16); transition: background-color .3s; }
+.hist-barras i { flex: 1; height: 4px; border-radius: 2px; background: rgba(34, 31, 31, .16); transition: background-color .3s; }
 .hist-barras i.feita { background: var(--tinta); }
 .hist-lista { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline-offset: -3px; }
 .cap { scroll-snap-align: start; display: flex; flex-direction: column; padding: 4px 4px 0; overflow-y: auto; }
@@ -198,7 +198,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   display: inline-flex; align-items: center; min-height: 42px; padding: 2px 13px 0; border-radius: 12px 16px 11px 15px / 15px 11px 16px 12px;
-  border: 2px solid rgba(30, 30, 30, .4); background: transparent; font: 17px/1 var(--mao); cursor: pointer; touch-action: manipulation;
+  border: 2px solid rgba(34, 31, 31, .4); background: transparent; font: 17px/1 var(--mao); cursor: pointer; touch-action: manipulation;
   transition: transform .25s var(--mola), background-color .2s, color .2s;
 }
 .chip[aria-pressed="true"] { background: var(--tinta); color: var(--creme); border-color: var(--tinta); transform: rotate(-2deg); }
@@ -383,7 +383,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .vb-conversa { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 14px 12px 10px; }
 .msg {
   max-width: 86%; align-self: flex-start; margin: 0; padding: 10px 14px; border-radius: 6px 20px 20px 20px; background: var(--branco);
-  font: 500 16.5px/1.4 var(--texto); box-shadow: 0 2px 0 rgba(30, 30, 30, .07); animation: entra .35s var(--mola) both;
+  font: 500 16.5px/1.4 var(--texto); box-shadow: 0 2px 0 rgba(34, 31, 31, .07); animation: entra .35s var(--mola) both;
 }
 .msg.tu { align-self: flex-end; background: var(--tinta); color: var(--creme); border-radius: 20px 6px 20px 20px; }
 .msg.tu svg { width: 30px; height: 30px; display: inline-block; vertical-align: middle; margin-right: 6px; overflow: visible; }
@@ -395,7 +395,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 @keyframes ponto { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
 .msg-cartao { max-width: 92%; padding: 14px 14px 16px; border-radius: 6px 22px 22px 22px; }
 .msg-larga { max-width: 100%; align-self: stretch; }
-.msg-hero { padding: 6px 6px 2px; background: var(--creme); box-shadow: none; border: 2px dashed rgba(30, 30, 30, .18); }
+.msg-hero { padding: 6px 6px 2px; background: var(--creme); box-shadow: none; border: 2px dashed rgba(34, 31, 31, .18); }
 .c-hero { position: relative; display: block; width: min(64vw, 250px); padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .c-hero svg { width: 100%; height: auto; aspect-ratio: 400 / 492; overflow: visible; }
 .c-hero-toca { position: absolute; right: -4px; top: 14%; }
@@ -430,8 +430,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .resp:active { transform: scale(.94); }
 .resp .garrafa { width: 15px; height: 28px; }
 .resp-cara svg { width: 30px; height: 30px; padding: 3px; border-radius: 50%; background: var(--tinta); overflow: visible; }
-.resp-fraca { border-color: rgba(30, 30, 30, .3); color: #57504a; }
-.vb-escrever { flex: none; display: flex; gap: 8px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 10px); background: var(--creme); border-top: 2px solid rgba(30, 30, 30, .08); }
+.resp-fraca { border-color: rgba(34, 31, 31, .3); color: #57504a; }
+.vb-escrever { flex: none; display: flex; gap: 8px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 10px); background: var(--creme); border-top: 2px solid rgba(34, 31, 31, .08); }
 .vb-escrever input { flex: 1; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 2.5px solid var(--tinta); background: var(--branco); color: var(--tinta); font: 500 16px var(--texto); outline: none; transition: box-shadow .25s; }
 .vb-escrever input:focus { box-shadow: 0 0 0 3px rgba(217, 77, 85, .4); }
 .vb-escrever input.pede { box-shadow: 0 0 0 4px var(--vermelho); }
@@ -536,7 +536,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .slide b { font: 400 34px/1 var(--mao); }
 .slide small { font: 600 13px/1 var(--texto); color: var(--cinza); }
 .slider-pontos { display: flex; justify-content: center; gap: 7px; padding: 10px 0 2px; }
-.slider-pontos i { width: 8px; height: 8px; border-radius: 4px; background: rgba(30, 30, 30, .2); transition: width .3s var(--suave), background-color .3s; }
+.slider-pontos i { width: 8px; height: 8px; border-radius: 4px; background: rgba(34, 31, 31, .2); transition: width .3s var(--suave), background-color .3s; }
 .slider-pontos i.feito { width: 22px; background: var(--vermelho-forte); }
 
 /* 20/12: janela «Como se usa» com comidas e cuidados; ligações entre páginas */
@@ -620,7 +620,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   body.pc-site .ver { padding: 0; background: none; }
   body.pc-site .lado { display: none; }
   body.pc-site .palco { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
-  body.pc-site .pc-volta { display: inline-flex; gap: 8px; align-items: center; position: absolute; left: 16px; bottom: 16px; z-index: 400; padding: 10px 16px 9px; border: 0; border-radius: 999px; background: rgba(33, 30, 30, .88); color: var(--creme); font: 600 14px/1 var(--texto); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+  body.pc-site .pc-volta { display: inline-flex; gap: 8px; align-items: center; position: absolute; left: 16px; bottom: 16px; z-index: 400; padding: 10px 16px 9px; border: 0; border-radius: 999px; background: rgba(34, 31, 31, .88); color: var(--creme); font: 600 14px/1 var(--texto); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
 }
 
 /* ================================================================
@@ -638,3 +638,72 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 @container site (min-width: 600px) {
   .g3-cena { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 }
+
+/* 20/12 (19:33): o X que fecha as páginas é só a cruz, sem a bolinha à volta (tinta no creme, creme no escuro).
+   A área de toque continua com 46 px. */
+.va-barra .redondo.va-fechar { border-radius: 0; background: none; color: var(--tinta); -webkit-mask: none; mask: none; }
+.pag-escura .va-barra .redondo.va-fechar, #va-historia .va-barra .redondo.va-fechar { background: none; color: var(--creme); }
+.va-barra .redondo.va-fechar svg { width: 24px; height: 24px; }
+.va-barra .redondo.va-fechar:focus-visible, #va-historia .va-barra .redondo.va-fechar:focus-visible { background: none; color: var(--laranja); }
+
+/* 20/12 (19:29): a chama atrás da garrafa é a do logótipo (rosa e laranja, js/chama-garrafa-svg.js). Ao trocar de garrafa
+   ou ao abanar, o fogo vivo do logótipo: as camadas esticam a partir do pé e o amarelo sai de trás do laranja. */
+.g3-fogo .vivo .cg-vivo0 { animation: cgVivo0 1.5s ease-in-out; }
+.g3-fogo .vivo .cg-vivo1 { animation: cgVivo1 1.5s ease-in-out; }
+.g3-fogo .vivo .cg-vivo2 { animation: cgVivo2 1.5s ease-in-out; }
+@keyframes cgVivo0 { 0%, 100% { transform: none; } 30% { transform: scale(1.07, 1.17) skewX(2.6deg); } 55% { transform: scale(1.08, 1.2) skewX(-2deg); } 78% { transform: scale(1.05, 1.12) skewX(1.4deg); } }
+@keyframes cgVivo1 { 0%, 100% { transform: none; } 30% { transform: scale(1.025, 1.07) skewX(2deg); } 55% { transform: scale(1.03, 1.1) skewX(-1.6deg); } 78% { transform: scale(1.02, 1.06) skewX(1deg); } }
+@keyframes cgVivo2 { 0%, 100% { transform: none; } 30% { transform: scale(1.015, 1.035) skewX(1.4deg); } 55% { transform: scale(1.018, 1.06) skewX(-1.2deg); } 78% { transform: scale(1.012, 1.03) skewX(.8deg); } }
+@media (prefers-reduced-motion: reduce) { .g3-fogo svg * { animation: none !important; } }
+
+/* 20/12 (20:19): os títulos do mesmo nível com o mesmo tamanho, 29 px: botões do início, nome da garrafa, passo da história
+   e pergunta do «Choraste?» (em ecrãs mais estreitos que 390 px encolhem todos juntos). O título de cima, mais pequeno: 16 px. */
+:root { --titulo-1: min(29px, 7.45vw); }
+.va[data-inicio="e"] .porta b, .va .slide b, .va .cd-q { font-size: var(--titulo-1); }
+.va-titulo { font-size: 16px; }
+
+/* 20/12 (20:39): a chama da página das garrafas, sobretudo no fogo vivo, passava do topo do corpo da página e ficava
+   cortada a direito. Agora o corpo só corta dos lados; o título e o X ficam por cima da chama. */
+.pag-garrafa .va-corpo { overflow: visible; overflow-x: clip; }
+.pag-garrafa .va-barra { position: relative; z-index: 3; }
+
+/* 20/12 (20:41), escolhas dele nas opções: letra secundária Nunito (textos, linhas de cima e título de cima, sempre a mesma);
+   linhas de cima em maiúsculas em todo o lado; título de cima com 14 px, encostado à esquerda (o X fica à direita). */
+:root { --texto: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.porta small { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; }
+.slide small { text-transform: uppercase; letter-spacing: .09em; font-size: 11.5px; font-weight: 700; }
+.va-titulo { text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
+.va-barra .va-titulo { grid-column: 1 / 3; text-align: left; }
+
+/* 23/12: «Validade» com dois balões em pergunta (Até quando? / Onde guardar?); o prazo em letra grande, como era o .grande */
+.factos-dura dd.dd-prazo { font: 400 25px/1.02 var(--titulo); text-transform: uppercase; color: var(--vermelho-forte); }
+.factos-dura dd.dura-resto { margin-top: 6px; font: 500 13.5px/1.3 var(--texto); opacity: .75; }
+
+/* 23/12 (pedido dele): ícones das dicas da garrafa da mesma família (Phosphor bold), os dois do mesmo tamanho */
+.g3-dica svg, .g3-abanar svg { width: 22px; height: 22px; }
+/* 23/12 (pedido dele): «Como se usa» com as secções mais separadas (risco fino entre elas) e a «Quantidade» primeiro */
+.folha-sub { margin: 26px 0 10px; padding-top: 22px; border-top: 1px solid rgba(34, 31, 31, .13); }
+/* 23/12 (11:35, pedido dele): a «Quantidade» também tem o risco e o espaço por cima, como as outras secções */
+.quantidade .qt-gotas { display: flex; gap: 3px; margin: 5px 0 4px; }
+.quantidade .qt-gotas svg { width: 15px; height: 20px; }
+
+/* 23/12 (pedido dele): o picante em 5 malaguetas por baixo do nome da garrafa; a meia malagueta pinta só a metade de baixo */
+.forca .meia { position: relative; display: inline-flex; }
+.forca .meia svg + svg { position: absolute; inset: 0; clip-path: inset(50% 0 0 0); }
+.slide .slide-forca { gap: 3px; margin: 2px 0 1px; }
+.slide .slide-forca svg { width: 20px; height: 26px; }
+/* 23/12 (11:36, pedido dele): «O que leva» com as letras de «Como se usa» (ingredientes como os títulos a negrito), malaguetas a marcar a lista;
+   na «Validade», o aviso amarelo afasta-se da última secção */
+.folha-corpo .leva li { font: 750 16px/1.25 var(--texto); }
+.folha-corpo .leva li::before { width: 17px; height: 22px; }
+.folha-corpo .comidas + .cuidado { margin-top: 24px; }
+/* 23/12 (11:48): a foto dele e da Colette no círculo do «Obrigado» */
+.recebido-foto { display: block; width: 128px; height: 128px; margin: 0 auto 12px; border-radius: 50%; object-fit: cover; border: 3px solid var(--tinta); }
+
+/* 23/12 (pedido dele): o X das janelas é só a cruz a preto, sem o círculo (como o X das páginas).
+   A área de toque fica com 48 px e o centro da cruz no mesmo sítio. */
+.folha-x { top: 9px; right: 11px; width: 48px; height: 48px; border-radius: 0; background: none; color: var(--tinta); }
+.folha-x svg { width: 22px; height: 22px; }
+.folha-x:focus-visible { color: var(--laranja); }
+/* 23/12: deslizar para o lado na janela muda de garrafa; o browser só trata do scroll para baixo */
+.folha-corpo { touch-action: pan-y; }
