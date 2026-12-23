@@ -59,9 +59,9 @@ export const HISTORIA = [
   { id: 'engarrafar', t: 'Engarrafamento', q: '21 dez 2026',
     fotos: [{ f: '40215', foco: '50% 40%' }],
     d: 'Por fim, engarrafámos tudo. Quatro receitas diferentes, cada uma com o seu rótulo.' },   // 23/12 11:12: sem caixa nem t-shirts (nem todos as recebem)
-  { id: 'festas', t: 'Boas festas', q: 'dez 2026', ir: true,
+  { id: 'festas', t: 'Boas festas', q: '22 dez 2026', ir: true,
     fotos: [{ f: '40245', foco: '50% 74%' }],
-    d: 'Boas festas! No próximo Natal, seremos três.' }
+    d: 'Este ano fizemos piri-piri. No próximo, apresentamos-te a bebé.' }
 ];
 export const FIM = { id: 'mesa', q: '25 dez', t: 'A tua mesa', d: 'Rótulo, laço e cá está. Agora é contigo.' };
 
